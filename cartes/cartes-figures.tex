@@ -1,0 +1,35 @@
+\newcommand{\CardFigureFit}[3]{%
+\includegraphics[width=#2\linewidth,height=#3,keepaspectratio]{#1}%
+}
+
+\newcommand{\FigLFourShape}{%
+\includegraphics[width=0.46\linewidth,height=22mm,keepaspectratio,trim={2bp 0 0 0},clip]{assets/crops/figures/l4_shape.jpg}%
+}
+
+\newcommand{\FigLFourRects}{%
+\includegraphics[width=0.93\linewidth,height=21mm,keepaspectratio]{assets/crops/figures/l4_rects_user.png}%
+}
+
+\newcommand{\FigLEightRects}{%
+\CardFigureFit{assets/crops/figures/l8_rects.jpg}{0.90}{24mm}%
+}
+
+\newcommand{\FigLTenShapes}{%
+\ifOneColLayout
+  \CardFigureFit{assets/crops/figures/l10_shapes.jpg}{0.50}{34mm}%
+\else
+  \CardFigureFit{assets/crops/figures/l10_shapes.jpg}{0.72}{30mm}%
+\fi
+}
+
+\newcommand{\FigLTenFlow}{%
+\ifOneColLayout
+  \CardFigureFit{assets/crops/figures/l10_flow_user.png}{0.44}{52mm}%
+\else
+  \CardFigureFit{assets/crops/figures/l10_flow_user.png}{0.58}{36mm}%
+\fi
+}
+
+\newcommand{\FigLOneRect}{%
+\includegraphics[width=0.42\linewidth]{assets/crops/figures/l1_rect_user.png}%
+}

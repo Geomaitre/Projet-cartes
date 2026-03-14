@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cartes LaTeX Production"
+  short_description: "Workflow cartes + QA visuelle"
+

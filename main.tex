@@ -1,0 +1,832 @@
+% !TEX TS-program = pdflatex
+\documentclass[11pt,a4paper]{article}
+
+% Imports (dossier cartes/)
+\input{cartes/cartes-packages.tex}
+\input{cartes/cartes-config.tex}
+\input{cartes/cartes-icones.tex}
+\input{cartes/cartes-titres.tex}
+\input{cartes/cartes-cropmarks.tex}
+\input{cartes/cartes-cardbox.tex}
+\input{cartes/cartes-grille.tex}
+\input{cartes/cartes-api.tex}
+\input{cartes/cartes-figures.tex}
+
+\begin{document}
+\Sheet{Calcul littéral}
+{%
+  \tcbitem \CardManual{\CardTitle{L.1.}{Produire une expression littérale}{n\textdegree1}}
+                {Voir Leçon Calcul littéral I. A. Exemples}
+                {\fontsize{9.4}{10.6}\selectfont
+                \textbf{1.} Le prix d'une baguette est de 1,20~\texteuro{} et $S$ est la somme à payer pour $x$ baguettes achetées.\\[-0.1mm]
+                \textbf{a.} Recopier et compléter le tableau suivant :\\[0.35mm]
+                {\setlength{\tabcolsep}{0.55mm}\renewcommand{\arraystretch}{0.74}\fontsize{8.0}{8.8}\selectfont
+                \begin{tabular}{|>{\centering\arraybackslash}m{0.50\linewidth}|>{\centering\arraybackslash}m{0.42\linewidth}|}
+                \hline
+                Nb. de baguettes achetées &
+                Expression du prix à payer\tabularnewline
+                \hline
+                1 & $1{,}20\times 1$\tabularnewline
+                \hline
+                2 & \ldots\tabularnewline
+                \hline
+                3 & \ldots\tabularnewline
+                \hline
+                $x$ & \ldots\tabularnewline
+                \hline
+                \end{tabular}}\\[0.65mm]
+                \textbf{b.} En déduire l'expression de $S$ en fonction de $x$.\\[-0.05mm]
+                \textbf{c.} Calculer $S$ si $x=10$ et interpréter le résultat.\\[-0.35mm]
+                \textbf{2.} On considère le rectangle ci-contre de longueur $L$ et de largeur $l$.\\[-0.15mm]
+                \noindent\rlap{\hspace*{0.80\linewidth}\raisebox{-1.1mm}[0pt][0pt]{\includegraphics[width=0.16\linewidth]{assets/crops/figures/l1_rect_user.png}}}%
+                \textbf{a.} Exprimer le périmètre $\mathcal{P}$ en fonction de $L$ et de $l$.\\[-0.15mm]
+                \textbf{b.} Exprimer l'aire $\mathcal{A}$ en fonction de $L$ et de $l$.\\[-0.15mm]
+                \textbf{c.} Pourquoi utiliser des lettres dans ces formules ?}{7 min}{}{1}
+
+  \tcbitem \CardManual{\CardTitle{L.1.}{Produire une expression littérale}{n\textdegree2}}
+                {}
+                {\fontsize{11.0}{12.8}\selectfont
+                Donner l'expression littérale de :\\
+                $A$ est le double de $x$.\\
+                $B$ est la moitié de $x$.\\
+                $C$ est le nombre entier suivant $x$.\\
+                $D$ est le nombre entier précédant $x$.\\
+                $E$ est le triple de $x$.\\
+                $F$ est le carré de $x$.\\
+                $G$ est l'opposé de $x$.\\
+                $H$ est le cube de $x$.\\
+                $I$ est l'opposé du carré de $x$.\\
+                $J$ est le carré de l'opposé de $x$.}{5 min}{}{1}
+
+  \tcbitem \CardManual{\CardTitle{L.2.}{Simplifier une expression littérale}{n\textdegree1}}
+                {Voir Leçon Calcul littéral Exercices-types 1, 2 et 3}
+                {\CardConsigneDeuxColonnes
+                {Simplifier les expressions littérales suivantes (en enlevant le symbole $\times$ lorsqu'il n'est pas nécessaire) :}
+                {$A=1\times x$ & $B=-y\times1$\\
+                $C=0\times a$ & $D=x\times0$\\
+                $E=10\times r$ & $F=a\times12$\\
+                $G=2\times(-y)$ & $H=y\times(-3)$\\
+                $I=3\times2x$ & $J=3x\times4$\\
+                $K=-5\times5y$ & $L=6a\times(-7)$\\
+                $M=-2\times(-5x)$ & $N=-4x\times(-5)$}}{6 min}{}{1}
+
+  \tcbitem \CardManual{\CardTitle{L.2.}{Simplifier une expression littérale}{n\textdegree2}}
+                {Voir Leçon Calcul littéral Exercices-types 1, 2 et 3}
+                {\CardConsigneDeuxColonnes
+                {Simplifier les expressions littérales suivantes (en enlevant le symbole $\times$ lorsqu'il n'est pas nécessaire) :}
+                {$A=u\times u$ & $B=-x\times x$\\
+                $C=h\times(-h)$ & $D=-x\times(-x)$\\
+                $E=6r\times r$ & $F=y\times4y$\\
+                $G=-5y\times3y$ & $H=-7y\times(-2y)$\\
+                $I=r\times r\times r$ & $J=-r\times(-3r)\times7r$\\
+                $K=-2\times(-x+5)$ & $L=(x+8)\times(-4)$}}{7 min}{Prérequis :\\ N.2 ; L.2 (n\textdegree1)}{1}
+
+  \tcbitem \CardManual{\CardTitle{L.3.}{Réduire une expression littérale}{n\textdegree1}}
+                {Voir Leçon Calcul littéral Exercice-type 4}
+                {\CardConsigneUneColonne
+                {Réduire les expressions littérales suivantes (diminuer le nombre de symboles au maximum) :}
+                {$A=2\times x+y\times4$\\
+                $B=y\times5+3\times y-y-7$\\
+                $C=u\times(-4)+u$\\
+                $D=2\times x+x\times(-7)$\\
+                $E=-r\times r\times8-r\times r$\\
+                $F=-y\times(-1)+9-y$}}{5 min}{Prérequis :\\ N.3 ; L.2}{1}
+
+  \tcbitem \CardManual{\CardTitle{L.3.}{Réduire une expression littérale}{n\textdegree2}}
+                {Voir Leçon Calcul littéral Exercice-type 4}
+                {\CardConsigneUneColonne
+                {Réduire les expressions littérales suivantes (diminuer le nombre de symboles au maximum) :}
+                {$A=4\times x-5\times x-2\times(-2)$\\
+                $B=6\times y-5+3\times x-y$\\
+                $C=-3\times3r^2+(-r^2)-(-r)$\\
+                $D=5x\times y-3x-7y\times x-5-(-8\times x)-6$}}{7 min}{Prérequis :\\ N.3 ; L.2 ; L.3}{1}
+}
+{%
+  % Verso (ordre miroir bord long : 2,1,4,3,6,5)
+  \tcbitem \Card{\CardTitle{L.1.}{Produire une expression littérale}{n\textdegree2}}{}{\CardCorrigeCompact{
+  \textbf{1.} $A=2\times x=2x$\\[\CorrEFourUsed]
+  \textbf{2.} $B=x\div2=\dfrac{x}{2}=\dfrac{1}{2}x$\\[\CorrEFourUsed]
+  \textbf{3.} $C=x+1$\\[\CorrEFourUsed]
+  \textbf{4.} $D=x-1$\\[\CorrEFourUsed]
+  \textbf{5.} $E=3\times x=3x$\\[\CorrEFourUsed]
+  \textbf{6.} $F=x^2$\\[\CorrEFourUsed]
+  \textbf{7.} $G=-x$\\[\CorrEFourUsed]
+  \textbf{8.} $H=x^3$\\[\CorrEFourUsed]
+  \textbf{9.} $I=-x^2$ Le carré porte uniquement sur $x$.\\[\CorrEFourUsed]
+  \textbf{10.} $J=(-x)^2$ Les parenthèses sont obligatoires pour que ce soit bien l'opposé de $x$ qui soit au carré.}}{}{}{}
+  \tcbitem \Card{\CardTitle{L.1.}{Produire une expression littérale}{n\textdegree1}}{}{\CardCorrigeCompact{
+  \textbf{1.a} Tableau complété :\\[0.3mm]
+  {\setlength{\tabcolsep}{0.75mm}\renewcommand{\arraystretch}{0.86}\fontsize{9.0}{10.0}\selectfont
+  \begin{tabular}{|>{\centering\arraybackslash}m{0.50\linewidth}|>{\centering\arraybackslash}m{0.42\linewidth}|}
+  \hline
+  Nb. de baguettes achetées & Expression du prix à payer\tabularnewline
+  \hline
+  \textcolor{LinkRed}{\textbf{1}} & $1{,}20\times\textcolor{LinkRed}{\mathbf{1}}$\tabularnewline
+  \hline
+  \textcolor{LinkRed}{\textbf{2}} & $1{,}20\times\textcolor{LinkRed}{\mathbf{2}}$\tabularnewline
+  \hline
+  \textcolor{LinkRed}{\textbf{3}} & $1{,}20\times\textcolor{LinkRed}{\mathbf{3}}$\tabularnewline
+  \hline
+  $\textcolor{LinkRed}{\boldsymbol{x}}$ & $1{,}20\times\textcolor{LinkRed}{\boldsymbol{x}}$\tabularnewline
+  \hline
+  \end{tabular}}\\[0.8mm]
+  \textbf{1.b} $S=1{,}20\times\textcolor{LinkRed}{\boldsymbol{x}}$ ou $S=\textcolor{LinkRed}{\boldsymbol{x}}\times1{,}20$\\[\CorrEFourUsed]
+  \textbf{1.c} Si $\textcolor{LinkRed}{\boldsymbol{x}}=\textcolor{LinkRed}{\mathbf{10}}$, on remplace $\textcolor{LinkRed}{\boldsymbol{x}}$ par \textcolor{LinkRed}{\textbf{10}} dans l'expression littérale de $S$ : $S=1{,}20\times\textcolor{LinkRed}{\mathbf{10}}=12$.\\
+  \hspace*{\CorrQuestionIndent}Si on achète \textcolor{LinkRed}{\textbf{10}} baguettes, on paiera 12~\texteuro{}.\\[\CorrEFiveUsed]
+  \textbf{2.a} $\mathcal{P}=2\times L+2\times l$ ou $\mathcal{P}=L+L+l+l$\\[\CorrEFourUsed]
+  \textbf{2.b} $\mathcal{A}=L\times l$\\[\CorrEFourUsed]
+  \textbf{2.c} Les lettres permettent d'exprimer un résultat général.}}{}{}{}
+  \tcbitem \Card{\CardTitle{L.2.}{Simplifier une expression littérale}{n\textdegree2}}{}{\textcolor{CardBlue!70!black}{On peut supprimer le signe $\times$ lorsqu'il est placé :}\\
+  \textcolor{CardBlue!70!black}{$\bullet$ Devant une lettre}\\
+  \textcolor{CardBlue!70!black}{$\bullet$ Devant une parenthèse}\\
+  \textcolor{CardBlue!70!black}{On place toujours le nombre avant la lettre ou avant la parenthèse.}\\[0.2mm]
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\linewidth}@{\hspace{2mm}}>{\raggedright\arraybackslash}p{0.47\linewidth}@{}}
+  $A=u\times u=\textcolor{LinkRed}{u^2}$ & $B=-x\times x=\textcolor{LinkRed}{-x^2}$\\
+  $C=h\times(-h)=\textcolor{LinkRed}{-h^2}$ & $D=-x\times(-x)=\textcolor{LinkRed}{x^2}$\\
+  $E=6r\times r=\textcolor{LinkRed}{6r^2}$ & $F=y\times4y=\textcolor{LinkRed}{4y^2}$\\
+  $G=-5y\times3y=\textcolor{LinkRed}{-15y^2}$ & $H=-7y\times(-2y)=\textcolor{LinkRed}{14y^2}$\\
+  $I=r\times r\times r=\textcolor{LinkRed}{r^3}$ & $J=-r\times(-3r)\times7r=\textcolor{LinkRed}{21r^3}$\\
+  $K=-2\times(-x+5)=\textcolor{LinkRed}{2(-x+5)}$ & $L=(x+8)\times(-4)=\textcolor{LinkRed}{-4(x+8)}$
+  \end{tabular}}{}{}{}
+  \tcbitem \Card{\CardTitle{L.2.}{Simplifier une expression littérale}{n\textdegree1}}{}{\textcolor{CardBlue!70!black}{On peut supprimer le signe $\times$ lorsqu'il est placé :}\\
+  \textcolor{CardBlue!70!black}{$\bullet$ Devant une lettre}\\
+  \textcolor{CardBlue!70!black}{$\bullet$ Devant une parenthèse}\\
+  \textcolor{CardBlue!70!black}{On place toujours le nombre avant la lettre ou avant la parenthèse.}\\
+  \textcolor{CardBlue!70!black}{Cas particuliers à simplifier : $1\cdot a=a$ et $0\cdot a=0$}\\[0.2mm]
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\linewidth}@{\hspace{2mm}}>{\raggedright\arraybackslash}p{0.47\linewidth}@{}}
+  $A=1\times x=\textcolor{LinkRed}{x}$ & $B=-y\times1=\textcolor{LinkRed}{-y}$\\
+  $C=0\times a=\textcolor{LinkRed}{0}$ & $D=x\times0=\textcolor{LinkRed}{0}$\\
+  $E=10\times r=\textcolor{LinkRed}{10r}$ & $F=a\times12=\textcolor{LinkRed}{12a}$\\
+  $G=2\times(-y)=\textcolor{LinkRed}{-2y}$ & $H=y\times(-3)=\textcolor{LinkRed}{-3y}$\\
+  $I=3\times2x=\textcolor{LinkRed}{6x}$ & $J=3x\times4=\textcolor{LinkRed}{12x}$\\
+  $K=-5\times5y=\textcolor{LinkRed}{-25y}$ & $L=6a\times(-7)=\textcolor{LinkRed}{-42a}$\\
+  $M=-2\times(-5x)=\textcolor{LinkRed}{10x}$ & $N=-4x\times(-5)=\textcolor{LinkRed}{20x}$
+  \end{tabular}}{}{}{}
+  \tcbitem \Card{\CardTitle{L.3.}{Réduire une expression littérale}{n\textdegree2}}{}{\textcolor{CardBlue!70!black}{Mémo : Pour réduire une expression littérale, il faut :}\\
+  \textcolor{CardBlue!70!black}{1. Simplifier au maximum sans additionner ou soustraire.}\\
+  \textcolor{CardBlue!70!black}{2. Additionner ou soustraire les termes de même nature.}\\[0.2mm]
+  \textbf{A} $=4\times x-5\times x-2\times(-2)=4x-5x+4=\textcolor{LinkRed}{-x+4}$\\
+  \textcolor{CardGreen!70!black}{Astuce : après avoir simplifié, on peut regrouper pour colorier les termes de même nature.}\\
+  \textbf{B} $=6\times y-5+3\times x-y=6y-5+3x-y$\\
+  \textbf{B} $=6y-y-5+3x=\textcolor{LinkRed}{5y+3x-5}$\\
+  \textbf{C} $=-3\times3r^2+(-r^2)-(-r)=-9r^2+(-r^2)-(-r)$\\
+  \textbf{C} $=-9r^2-r^2+r=\textcolor{LinkRed}{-10r^2+r}$\\
+  \textbf{D} $=5x\times y-3x-7y\times x-5-(-8\times x)-6$\\
+  \textbf{D} $=5xy-3x-7xy-5-(\textcolor{CardGreen!70!black}{-8x})-6$\\
+  \textbf{D} $=\textcolor{LinkRed}{5xy-7xy+8x-3x-5-6=-2xy+5x-11}$}{}{}{}
+  \tcbitem \Card{\CardTitle{L.3.}{Réduire une expression littérale}{n\textdegree1}}{}{\textcolor{CardBlue!70!black}{Mémo : Pour réduire une expression littérale, il faut :}\\
+  \textcolor{CardBlue!70!black}{1. Simplifier au maximum sans additionner ou soustraire.}\\
+  \textcolor{CardBlue!70!black}{2. Additionner ou soustraire les termes de même nature.}\\[0.2mm]
+  \textbf{A} $=2\times x+y\times4=2x+4y$\\
+  \textbf{B} $=y\times5+3\times y-y-7=5y+3y-y-7=\textcolor{LinkRed}{7y-7}$\\
+  \textbf{C} $=u\times(-4)+u=-4u+u=\textcolor{LinkRed}{-3u}$\\
+  \textbf{D} $=2\times x+x\times(-7)=2x+(-7x)=\textcolor{LinkRed}{-5x}$\\
+  \textbf{E} $=-r\times r\times8-r\times r=-8r^2-r^2=\textcolor{LinkRed}{-9r^2}$\\
+  \textbf{F} $=-y\times(-1)+9-y=y+9-y=\textcolor{LinkRed}{9}$\\
+  \textcolor{CardGreen!70!black}{Astuce : on peut regrouper par couleur les termes de même nature.}}{}{}{}
+}
+
+\newpage
+\Sheet{Calcul littéral}
+{%
+  \tcbitem \CardColor{\CardTitle{L.4.}{Substitution et test d'égalité}{n\textdegree1}}
+                {Voir Leçon Calcul littéral Exercice-type 5}
+                {\CardConsigneBlocLibre
+                {La figure ci-contre est constituée d'un carré et d'un triangle isocèle. Elle a une dimension $x$ variable.}
+                {
+                \begin{minipage}[t]{0.57\linewidth}
+                \vspace{0pt}
+                On considère les expressions :\\[-0.1mm]
+                $A=x+8$, \hspace{3mm} $B=4\times x$ \hspace{3mm} et \hspace{3mm} $C=3x+8$.\\[0.4mm]
+                \textbf{1.} Que permet de calculer chacune de ces expressions pour cette figure ?\\
+                \textbf{2.} Calculer les valeurs de $A$, $B$ et $C$ pour $x=5$.
+                \end{minipage}\hfill
+                \begin{minipage}[t]{0.40\linewidth}
+                \vspace{0pt}
+                \centering
+                \resizebox{0.98\linewidth}{!}{\FigLFourShape}
+                \end{minipage}}}{6 min}{Prérequis :\\ L.2 ; L.3 (n\textdegree1-2)}{1}{CardRed}
+
+  \tcbitem \CardColor{\CardTitle{L.4.}{Substitution et test d'égalité}{n\textdegree2}}
+                {Voir Leçon Calcul littéral Exercice-type 6}
+                {\CardConsigneListe
+                {\textbf{1.} On considère l'égalité
+                ${\color{BlueTitle}\underbrace{\color{black}{5\times x + 12}}_{\text{\textcolor{BlueTitle}{\textbf{membre de gauche}}}}}
+                =
+                {\color{CardGreen!70!black}\underbrace{\color{black}{7\times x}}_{\text{\textcolor{CardGreen!70!black}{\textbf{membre de droite}}}}}
+                .$}
+                {\textbf{a.} Calculer la valeur du membre de gauche $5\times x + 12$ pour $x=4$.\\
+                \textbf{b.} Calculer la valeur du membre de droite $7\times x$ pour $x=4$.\\
+                \textbf{c.} L'égalité $5\times x + 12 = 7\times x$ est-elle vraie pour $x=4$ ? Justifier.\\[0.2mm]
+                \textbf{2.} L'égalité $6x-4=2(x+8)$ est-elle vraie pour :\\
+                \textbf{a.} $x=5$ ? Justifier.\\
+                \textbf{b.} $x=7$ ? Justifier.}}{8 min}{Prérequis :\\ N.3 ; L.2 ; L.3}{1}{CardRed}
+
+  \tcbitem \CardColor{\CardTitle{L.4.}{Substitution et test d'égalité}{n\textdegree3}}
+                {Voir Leçon Calcul littéral I.A. Exemples et Ex.-type 6}
+                {\CardConsigneBlocLibre
+                {Voici deux rectangles dont les longueurs de certains côtés varient selon la valeur du nombre $x$.}
+                {
+                \FigLFourRects\\[0.7mm]
+                \textbf{1.} Exprimer l'aire $\mathcal{A}_1$ du rectangle \CardCircled{1} en fonction de $x$.\\
+                \textbf{2.} Exprimer l'aire $\mathcal{A}_2$ du rectangle \CardCircled{2} en fonction de $x$.\\
+                \textbf{3.} Que signifie ici l'égalité $15x=9(x+2)$ ?\\
+                \textbf{4.} Cette égalité est-elle vraie pour $x=2$ ? Justifier.}}{7 min}{Prérequis :\\ L.1 ; L.2 ; L.3}{1}{CardYellow}
+
+  \tcbitem \CardColor{\CardTitle{L.4.}{Substitution et test d'égalité}{n\textdegree4}}
+                {Voir Leçon Calcul littéral Exercice-type 6}
+                {\CardConsigneListe
+                {Soient $C$ et $D$ les deux expressions suivantes :\\
+                \begin{tabular}{@{}l@{\hspace{10mm}}l@{}}
+                $C=-x^2+2x-2$ & $D=3x^2-x-47$
+                \end{tabular}}
+                {\textbf{1.} L'égalité $C=D$ est-elle vraie pour $x=3$ ?\\
+                \textbf{2.} L'égalité $C=D$ est-elle vraie pour $x=-3$ ?}}{6 min}{Prérequis :\\ N.4 (n\textdegree4) ;\\ L.4 (n\textdegree2)}{1}{CardGreen}
+
+  \tcbitem \CardColor{\CardTitle{L.5.}{Développement simple}{n\textdegree1}}
+                {Voir Leçon Calcul littéral Exercice-type 7}
+                {\CardConsigneListe
+                {Développer puis réduire les expressions suivantes :}
+                {\textbf{1.} $A=3(-x+8)$\\
+                \textbf{2.} $B=2(x-2)$\\
+                \textbf{3.} $C=-2(x+1)$}}{4 min}{Prérequis :\\ L.2 ; L.3}{1}{CardYellow}
+
+  \tcbitem \CardColor{\CardTitle{L.5.}{Développement simple}{n\textdegree2}}
+                {Voir Leçon Calcul littéral Exercice-type 7}
+                {\CardConsigneListe
+                {Développer puis réduire les expressions suivantes :}
+                {\textbf{1.} $D=-7(-2x+4)$\\
+                \textbf{2.} $E=5x(3x-6)$\\
+                \textbf{3.} $F=(5x-1)\times(-x)$}}{5 min}{Prérequis :\\ L.2 ; L.3 ; L.5. (n\textdegree1)}{1}{CardYellow}
+}
+{%
+  \tcbitem \CardColor{\CardTitle{L.4.}{Substitution et test d'égalité}{n\textdegree2}}{}{{\fontsize{9.7}{11.5}\selectfont
+  \textbf{1.}\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}\textbf{a.} Pour $x=4$ : $5\times x+12=5\times4+12=20+12=32$.\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}\textbf{b.} Pour $x=4$ : $7\times x=7\times4=28$.\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}\textbf{c.} Les deux valeurs sont différentes, donc l'égalité est fausse pour $x=4$.\\[0.55mm]
+  \textbf{2.}\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}Pour $x=5$ :\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}D'une part, $6\times x-4=6\times5-4=30-4=26$.\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}D'autre part, $2(x+8)=2(5+8)=2\times13=26$.\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}Les deux membres sont égaux : l'égalité est vraie pour $x=5$.\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}Pour $x=7$ :\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}D'une part, $6\times7-4=42-4=38$.\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}D'autre part, $2(7+8)=2\times15=30$.\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}Les deux membres ne sont pas égaux : l'égalité est fausse pour $x=7$.}}{}{}{}{CardRed}
+  \tcbitem \CardColor{\CardTitle{L.4.}{Substitution et test d'égalité}{n\textdegree1}}{}{\textbf{1.} L'expression $A$ permet de calculer le périmètre du triangle isocèle.\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}L'expression $B$ permet de calculer le périmètre du carré.\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}L'expression $C$ permet de calculer le périmètre de la figure totale.\\[\CorrEFiveUsed]
+  \textbf{2.} Pour $x=5$ :\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$A=x+8=5+8=13$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$B=4\times x=4\times5=20$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$C=3x+8=3\times5+8=15+8=23$.}{}{}{}{CardRed}
+  \tcbitem \CardColor{\CardTitle{L.4.}{Substitution et test d'égalité}{n\textdegree4}}{}{$C=-x^2+2x-2$ \hspace{9mm} $D=3x^2-x-47$\\[0.6mm]
+  \textbf{1.} Pour $x=3$ :\\
+  \hspace*{2mm}$C=-(3)^2+2\times3-2=-9+6-2=-5$\\
+  \hspace*{2mm}$D=3\times3^2-3-47=3\times9-3-47=27-50=-23$\\
+  \hspace*{2mm}$C\neq D$ donc l'égalité est fausse pour $x=3$.\\[0.6mm]
+  \textbf{2.} Pour $x=-3$ :\\
+  \hspace*{2mm}$C=-(-3)^2+2\times(-3)-2=-9+(-6)-2=-17$\\
+  \hspace*{2mm}$D=3\times(-3)^2-(-3)-47=3\times9+3-47=-17$\\
+  \hspace*{2mm}$C=D$ donc l'égalité est vraie pour $x=-3$.}{}{}{}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.4.}{Substitution et test d'égalité}{n\textdegree3}}{}{\textbf{1.} $\mathcal{A}_1=3\times x\times5=15x$.\\
+  \textbf{2.} $\mathcal{A}_2=9\times(x+2)=9(x+2)$.\\
+  \textbf{3.} $15x=9(x+2)$ signifie : les aires 1 et 2 sont égales.\\
+  \textbf{4.} Pour $x=2$ : $15x=30$ et $9(x+2)=36$, donc faux.}{}{}{}{CardYellow}
+  \tcbitem \CardColor{\CardTitle{L.5.}{Développement simple}{n\textdegree2}}{}{\makebox[\linewidth][c]{\includegraphics[width=0.95\linewidth]{assets/crops/reminders/l5_strip_n2.jpg}}\\[0.5mm]
+  \textbf{1.} $D=\textcolor{CardGreen!70!black}{-7}(-2x+4)=\textcolor{CardGreen!70!black}{-7}\times\textcolor{LinkRed}{(-2x)}+\textcolor{CardGreen!70!black}{(-7)}\times4=\textcolor{LinkRed}{14x-28}$\\
+  \textbf{2.} $E=\textcolor{CardGreen!70!black}{5x}(3x-6)=\textcolor{CardGreen!70!black}{5x}\times\textcolor{LinkRed}{3x}-\textcolor{CardGreen!70!black}{5x}\times6=\textcolor{LinkRed}{15x^2-30x}$\\
+  \textbf{3.} $F=(5x-1)(\textcolor{CardGreen!70!black}{-x})=\textcolor{CardGreen!70!black}{-x}\times\textcolor{LinkRed}{5x}-(\textcolor{CardGreen!70!black}{-x})\times1=\textcolor{LinkRed}{-5x^2+x}$}{}{}{}{CardYellow}
+  \tcbitem \CardColor{\CardTitle{L.5.}{Développement simple}{n\textdegree1}}{}{\makebox[\linewidth][c]{\includegraphics[width=0.95\linewidth]{assets/crops/reminders/l5_strip_n1.jpg}}\\[0.5mm]
+  \textbf{1.} $A=\textcolor{CardGreen!70!black}{3}(-x+8)=\textcolor{CardGreen!70!black}{3}\times\textcolor{LinkRed}{(-x+8)}=\textcolor{CardGreen!70!black}{3}\times\textcolor{LinkRed}{(-x)}+\textcolor{CardGreen!70!black}{3}\times8$\\
+  \hspace*{5.5mm}Puis on réduit : $A=\textcolor{LinkRed}{-3x+24}$\\
+  \textbf{2.} $B=\textcolor{CardGreen!70!black}{2}(x-2)=\textcolor{CardGreen!70!black}{2}\times x-\textcolor{CardGreen!70!black}{2}\times2=\textcolor{LinkRed}{2x-4}$\\
+  \textbf{3.} $C=\textcolor{CardGreen!70!black}{-2}(x+1)=\textcolor{CardGreen!70!black}{-2}\times x+(\textcolor{CardGreen!70!black}{-2})\times1=\textcolor{LinkRed}{-2x-2}$}{}{}{}{CardYellow}
+}
+
+\newpage
+\Sheet{Calcul littéral}
+{%
+  \tcbitem \CardColor{\CardTitle{L.5.}{Développement simple}{n\textdegree3}}
+                {Voir Leçon Calcul littéral Exercice-type 8}
+                {\CardConsigneListe
+                {Développer puis réduire les expressions suivantes :}
+                {\textbf{1.} $A=+(2x+y)$\\
+                \textbf{2.} $B=-(x+2y)$\\
+                \textbf{3.} $C=5+(-x+y)$\\
+                \textbf{4.} $D=4x-(4-3x)$}}{5 min}{Prérequis :\\ L.2 ; L.3 ; L.5. (n\textdegree1-2)}{1}{CardYellow}
+
+  \tcbitem \CardColor{\CardTitle{L.5.}{Développement simple}{n\textdegree4}}
+                {Voir Leçon Calcul littéral Exercice-type 8}
+                {\CardConsigneListe
+                {Développer puis réduire les expressions suivantes :}
+                {\textbf{1.} $A=3(-x+8)+5x-40$\\
+                \textbf{2.} $B=-3x(2x-5)-3x^2+x$\\
+                \textbf{3.} $C=5(2x+y)+7+(x+2y)$\\
+                \textbf{4.} $D=(-x+y)-(-5x-7)$}}{7 min}{Prérequis :\\ L.2 ; L.3 ; L.5. (n\textdegree1-2-3)}{1}{CardYellow}
+
+  \tcbitem \CardColor{\CardTitle{L.6.}{Programmes de calcul}{n\textdegree1}}
+                {}
+                {\CardConsigneProgrammeBloc
+                {Soit le programme de calcul suivant.}
+                {\ProgramCalcZone{\ProgramCalcBoxSingleFive{}{Choisir un nombre}{Soustraire 8 à ce nombre}{Multiplier le résultat par $-3$}{Ajouter le triple du nombre de départ}{}{0}}}
+                {
+                \textbf{1.} Appelons $x$ le nombre choisi au départ.\\
+                \hspace*{4mm}Applique ce programme :\\
+                \hspace*{4mm}\textbf{a.} Pour $x=2$ \hspace{7mm} \textbf{b.} Pour $x=-3$\\
+                \textbf{2.} Comparer les résultats obtenus et émettre une conjecture.\\
+                \textbf{3.} Déterminer l'expression générale du résultat du\\
+                \hspace*{5.05mm}programme en fonction du nombre de départ $x$.\\
+                \textbf{4.} Démontrer la conjecture émise à la question 2.\\
+                }}{10 min}{Prérequis :\\ L.2 ; L.3 ; L.4 ; L.5}{1}{CardGreen}
+
+  \tcbitem \CardColor{\CardTitle{L.6.}{Programmes de calcul}{n\textdegree2}}
+                {}
+                {\CardConsigneProgrammeBloc
+                {Soient deux programmes de calcul $P_1$ et $P_2$.}
+                {\ProgramCalcZone{%
+                \ProgramCalcDualSetA{$P_1$}{Choisir un nombre}{Calculer son triple}{Ajouter 2}{Multiplier le résultat par le nombre de départ}{Soustraire le nombre de départ}%
+                \ProgramCalcDualSetB{$P_2$}{Choisir un nombre}{Calculer son carré}{Multiplier le résultat par 3}{Ajouter le nombre de départ}{}%
+                }}
+                {
+                \textbf{1.} Appelons $x$ le nombre choisi au départ.\\
+                \hspace*{4mm}Appliquer $P_1$ et $P_2$ :\\
+                \hspace*{4mm}\textbf{a.} Pour $x=2$ \hspace{7mm} \textbf{b.} Pour $x=-3$\\
+                \textbf{2.} Comparer les résultats obtenus et émettre une conjecture.\\
+                \textbf{3.} Déterminer l'expression générale du résultat de chaque\\
+                \hspace*{5.05mm}programme en fonction du nombre de départ $x$.\\
+                \textbf{4.} Démontrer la conjecture émise à la question 2.}}{10 min}{Prérequis :\\ L.2 ; L.3 ; L.4 ; L.5}{1}{CardGreen}
+
+  \tcbitem \CardColor{\CardTitle{L.7.}{Factorisation simple}{n\textdegree1}}
+                {}
+                {\fontsize{14.0}{15.8}\selectfont
+                Pour chacune des expressions suivantes, dire si elle est sous sa forme développée (F.D.) ou sa forme factorisée (F.F.).\\[0.8mm]
+                $A=6(x-5)$\\[0.7mm]
+                $B=6x+(x-5)$\\[0.7mm]
+                $C=6x-24$\\[0.7mm]
+                $D=6x+3(9x-2)$\\[0.7mm]
+                $E=(4x-1)(3x+7)$}{3 min}{Prérequis :\\ L.2 ; L.3 ; L.5}{1}{CardYellow}
+
+  \tcbitem \CardColor{\CardTitle{L.7.}{Factorisation simple}{n\textdegree2}}
+                {}
+                {Recopier puis compléter les factorisations suivantes :\\[0.4mm]
+                \textbf{1.} \mbox{$3x+33=3\times\ldots+3\times\ldots=3(\ldots+\ldots)$}\\[0.35mm]
+                \textbf{2.} \mbox{$8x^2+3x=x\times\ldots+x\times\ldots=x(\ldots+\ldots)$}\\[0.35mm]
+                \textbf{3.} \mbox{$-16-4x=-4\times\ldots+(-4)\times\ldots=-4(\ldots+\ldots)$}\\[0.35mm]
+                \textbf{4.} \mbox{$6x^2-4x=2x\times\ldots-2x\times\ldots=2x(\ldots-\ldots)$}\\[0.35mm]
+                \textbf{5.} \mbox{$-12x^2+9x=3x\times\ldots+3x\times\ldots=3x(\ldots+\ldots)$}\\[0.35mm]
+                \textbf{6.} \mbox{$-9x^2-6x=-3x\times\ldots+(-3x)\times\ldots=-3x(\ldots+\ldots)$}}{5 min}{Prérequis :\\ L.2 ; L.3 ; L.5}{1}{CardYellow}
+}
+{%
+  \tcbitem \CardColor{\CardTitle{L.5.}{Développement simple}{n\textdegree4}}{}{\textbf{1.}\\
+  $A=\textcolor{CardGreen!70!black}{3}(\textcolor{LinkRed}{-x+8})+5x-40$\\
+  $A=\textcolor{CardGreen!70!black}{3}\times\textcolor{LinkRed}{(-x)}+\textcolor{CardGreen!70!black}{3}\times\textcolor{LinkRed}{8}+5x-40$\\
+  $A=\textcolor{LinkRed}{-3x+24}+5x-40$\\
+  $A=\textcolor{LinkRed}{2x-16}$\\[0.6mm]
+  \textbf{2.}\\
+  $B=\textcolor{CardGreen!70!black}{-3x}(2x-5)-3x^2+x$\\
+  $B=\textcolor{CardGreen!70!black}{-6x^2}+\textcolor{CardGreen!70!black}{15x}-3x^2+x$\\
+  $B=\textcolor{LinkRed}{-9x^2+16x}$\\[0.6mm]
+  \textbf{3.}\\
+  $C=\textcolor{CardGreen!70!black}{5}(2x+y)+7+(x+2y)$\\
+  $C=\textcolor{CardGreen!70!black}{5}\times2x+\textcolor{CardGreen!70!black}{5}\times y+7+x+2y$\\
+  $C=\textcolor{CardGreen!70!black}{10x+5y}+7+x+2y$\\
+  $C=\textcolor{LinkRed}{11x+7y+7}$\\[0.6mm]
+  \textbf{4.}\\
+  $D=(-x+y)-(\textcolor{CardGreen!70!black}{-5x-7})$\\
+  $D=-x+y-\textcolor{CardGreen!70!black}{(-5x)}-\textcolor{CardGreen!70!black}{(-7)}$\\
+  $D=-x+y+\textcolor{CardGreen!70!black}{5x+7}$\\
+  $D=\textcolor{LinkRed}{4x+y+7}$}{}{}{}{CardYellow}
+  \tcbitem \CardColor{\CardTitle{L.5.}{Développement simple}{n\textdegree3}}{}{\CardSplitRightAside[0.42][0.55][1.6mm]{%
+  \textbf{1.} $A=\textcolor{CardGreen!70!black}{+1}\times(2x+y)$\\
+  $A=\textcolor{CardGreen!70!black}{1}\times(2x+y)$\\
+  $A=\textcolor{CardGreen!70!black}{1}\times2x+\textcolor{CardGreen!70!black}{1}\times y$\\
+  $A=\textcolor{LinkRed}{2x+y}$\\[0.4mm]
+  \textbf{2.} $B=\textcolor{CardGreen!70!black}{-1}\times(x+2y)$\\
+  $B=\textcolor{CardGreen!70!black}{-1}\times x+(\textcolor{CardGreen!70!black}{-1})\times2y$\\
+  $B=\textcolor{LinkRed}{-x-2y}$\\[0.4mm]
+  \textbf{3.} $C=5+(-x+y)$\\
+  $C=\textcolor{LinkRed}{5-x+y}$\\[0.4mm]
+  \textbf{4.} $D=4x-(4-3x)$\\
+  $D=4x-4-\textcolor{CardGreen!70!black}{(-3x)}$\\
+  $D=4x-4+\textcolor{CardGreen!70!black}{3x}$\\
+  $D=\textcolor{LinkRed}{7x-4}$}{%
+  \CardRuleDashedBox[44mm]{\small Penser au fait qu'un signe \textbf{$+$} devant une parenth\`ese est le nombre $k=1$ \`a d\'evelopper.\\
+  Cela revient simplement \`a supprimer les parenth\`eses.}
+  \vspace{1.3mm}
+  \CardRuleDashedBox[44mm]{\small \textbf{Attention}, un signe \textbf{$-$} devant une parenth\`ese peut \^etre vu comme le nombre $k=-1$ \`a d\'evelopper.\\
+  Cela revient \`a supprimer les parenth\`eses en changeant les signes des termes \`a l'int\'erieur des parenth\`eses.}
+  }}{}{}{}{CardYellow}
+  \tcbitem \CardColor{\CardTitle{L.6.}{Programmes de calcul}{n\textdegree2}}{}{{\fontsize{9.4}{11.1}\selectfont
+  \textbf{1.a.} Pour $x=2$ :\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$P_1(2)=(3\times2+2)\times2-2=(6+2)\times2-2=16-2=\textcolor{LinkRed}{14}$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$P_2(2)=2^2\times3+2=4\times3+2=12+2=\textcolor{LinkRed}{14}$\\[\CorrEFiveUsed]
+  \textbf{1.b.} Pour $x=-3$ :\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$P_1(-3)=(3\times(-3)+2)\times(-3)-(-3)=(-9+2)\times(-3)+3=21+3=\textcolor{LinkRed}{24}$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$P_2(-3)=(-3)^2\times3+(-3)=9\times3-3=27-3=\textcolor{LinkRed}{24}$\\[\CorrEFiveUsed]
+  \textbf{2.} Les deux programmes donnent le même résultat : \textcolor{LinkRed}{14} pour $x=2$ et \textcolor{LinkRed}{24} pour $x=-3$.\\[\CorrEFiveUsed]
+  \textbf{3.} Pour tout nombre de départ $x$ :\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$P_1(x)=(3x+2)\times x-x=3x^2+2x-x=\textcolor{LinkRed}{3x^2+x}$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$P_2(x)=x^2\times3+x=\textcolor{LinkRed}{3x^2+x}$\\[\CorrEFiveUsed]
+  \textbf{4.} Donc, pour tout nombre de départ $x$, $P_1(x)=P_2(x)=\textcolor{LinkRed}{3x^2+x}$.}}{}{}{}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.6.}{Programmes de calcul}{n\textdegree1}}{}{{\fontsize{9.4}{11.1}\selectfont
+  \textbf{1.a.} Pour $x=2$ :\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$P_1(2)=(2-8)\times(-3)+3\times2=-6\times(-3)+6=18+6=\textcolor{LinkRed}{24}$\\[\CorrEFiveUsed]
+  \textbf{1.b.} Pour $x=-3$ :\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$P_1(-3)=(-3-8)\times(-3)+3\times(-3)=-11\times(-3)-9=33-9=\textcolor{LinkRed}{24}$\\[\CorrEFiveUsed]
+  \textbf{2.} Le programme donne \textcolor{LinkRed}{24} pour $x=2$ et pour $x=-3$.\\[\CorrEFourUsed]
+  \textbf{3.} Pour tout nombre de départ $x$ : $(x-8)\times(-3)+3x$.\\[\CorrEFourUsed]
+  {\footnotesize\CardAttentionIcon\ \textit{Attention aux parenth\`eses de }\textcolor{LinkRed}{$(-8)$}.}\\[\CorrEFourUsed]
+  \textbf{4.} $(x-8)\times(-3)+3x=(-3)(x-8)+3x=-3x+24+3x=\textcolor{LinkRed}{24}$.\\[\CorrEFourUsed]
+  \textbf{5.} Le r\'esultat est \textcolor{LinkRed}{24}, ind\'ependamment du nombre choisi.}}{}{}{}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.7.}{Factorisation simple}{n\textdegree2}}{}{{\fontsize{10.0}{11.8}\selectfont
+  Dans chaque cas, on cherche un facteur commun aux deux termes.\\[\CorrEFourUsed]
+  On veille à ce que l'expression entre parenthèses ne puisse plus être factorisée par un nombre non égal à 1.\\[\CorrEFiveUsed]
+  \textbf{1.} $3x+33=3\times x+3\times11=3(x+11)$\\[\CorrEFourUsed]
+  \textbf{2.} $8x^2+3x=x\times8x+x\times3=x(8x+3)$\\[\CorrEFourUsed]
+  \textbf{3.} $-16-4x=-4\times4+(-4)\times x=-4(4+x)$\\[\CorrEFourUsed]
+  \textbf{4.} $6x^2-4x=2x\times3x-2x\times2=2x(3x-2)$\\[\CorrEFourUsed]
+  \textbf{5.} $-12x^2+9x=3x\times(-4x)+3x\times3=3x(-4x+3)$\\[\CorrEFourUsed]
+  \textbf{6.} $-9x^2-6x=-3x\times3x+(-3x)\times2=-3x(3x+2)$}}{}{}{}{CardYellow}
+  \tcbitem \CardColor{\CardTitle{L.7.}{Factorisation simple}{n\textdegree1}}{}{{\fontsize{10.0}{11.8}\selectfont
+  Une expression est sous forme développée (F.D.) si l'opération qui doit être effectuée en dernier est une addition ou une soustraction.\\[\CorrEFourUsed]
+  Une expression est sous forme factorisée (F.) si l'opération qui doit être effectuée en dernier est une multiplication.\\[\CorrEFiveUsed]
+  $A=6\times(x-5)$ est une forme factorisée.\\[\CorrEFourUsed]
+  $B=6x+(x-5)$ est une forme développée.\\[\CorrEFourUsed]
+  $C=6\times x-24$ est une forme développée.\\[\CorrEFourUsed]
+  $D=6x+3(9x-2)$ est une forme développée.\\[\CorrEFourUsed]
+  $E=(4x-1)(3x+7)$ est une forme factorisée.}}{}{}{}{CardYellow}
+}
+
+\newpage
+\Sheet{Calcul littéral}
+{%
+  \tcbitem \CardColor{\CardTitle{L.7.}{Factorisation simple}{n\textdegree3}}{}{\fontsize{14.0}{15.8}\selectfont
+  Recopier puis factoriser les expressions suivantes :\\[0.8mm]
+  $A=6x+6y$\\[0.7mm]
+  $B=3x+21$\\[0.7mm]
+  $C=24x-11x^2$\\[0.7mm]
+  $D=5x-60$\\[0.7mm]
+  $E=-7x+28$\\[0.7mm]
+  $F=-30-10x$}{5 min}{Prérequis :\\ L.2 ; L.3 ; L.5 ; L.7 (n\textdegree2)}{1}{CardYellow}
+  \tcbitem \CardColor{\CardTitle{L.7.}{Factorisation simple}{n\textdegree4}}{}{\fontsize{14.0}{15.8}\selectfont
+  Recopier puis factoriser les expressions suivantes :\\[0.8mm]
+  $G=4a^2+3a$\\[0.7mm]
+  $H=5b-4b^2$\\[0.7mm]
+  $I=6c+7c^2$\\[0.7mm]
+  $J=10c^2-9c$\\[0.7mm]
+  $K=-8d+5d^2$\\[0.7mm]
+  $L=-3d^2-7d$}{6 min}{Prérequis :\\ L.2 ; L.3 ; L.5 ; L.7 (n\textdegree2-3)}{1}{CardYellow}
+  \tcbitem \CardColor{\CardTitle{L.7.}{Factorisation simple}{n\textdegree5}}{}{\fontsize{13.8}{15.6}\selectfont
+  Recopier puis factoriser les expressions suivantes :\\[0.6mm]
+  \begin{tabular}{@{}l@{\hspace{8mm}}l@{}}
+  $M=3x+3$ & $N=7-7x$\\
+  $O=21t-7$ & $P=10t+t$\\
+  $Q=3x^2+x$ & $R=-n^2-n$
+  \end{tabular}}{5 min}{Prérequis :\\ L.2 ; L.3 ; L.5 ; L.7 (n\textdegree2 et 4)}{1}{CardYellow}
+  \tcbitem \CardColor{\CardTitle{L.7.}{Factorisation simple}{n\textdegree6}}{}{\fontsize{13.2}{15.0}\selectfont
+  Recopier puis factoriser les expressions suivantes le plus possible :\\[0.4mm]
+  \begin{tabular}{@{}l@{\hspace{4.5mm}}l@{}}
+  $S=7x^2+14x$ & $W=-4x^2+16x^3$\\
+  $T=54y^2-24y$ & $X=-25t^3-t$\\
+  $U=15z^2-40z$ & $Y=8a^2b+15ab^2$\\
+  $V=-21t-18t^2$ & $Z=25x^2y-5xy-10xy^2$
+  \end{tabular}}{10 min}{Prérequis :\\ L.2 ; L.3 ; L.5 ; L.7 (n\textdegree2 a 5)}{1}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.8.}{Développement double}{n\textdegree1}}
+                {Voir Leçon Calcul littéral Exercice-type 9}
+                {\CardConsigneListe
+                {Recopier puis compléter les développements suivants :}
+                {$L=(4t+5)(2t+3)$\\
+                $M=(4t+5)(2t-3)$\\
+                $N=(4t-5)(2t-3)$}}{5 min}{Prérequis :\\ L.2 ; L.3 ; L.5}{1}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.8.}{Développement double}{n\textdegree2}}{}{\CardConsigneListe
+  {Développe puis réduis chaque expression :}
+  {$G=(5t+8)(2t-7)$\\
+  $H=(2x-5)(3x-2)$\\
+  $I=(5y+1)(2-3y)$\\
+  $K=(-3+z)(-2z-5)$}}{6 min}{Prérequis :\\ L.2 ; L.3 ; L.5 ; L.8 (n\textdegree1)}{1}{CardGreen}
+}
+{%
+  \tcbitem \CardColor{\CardTitle{L.7.}{Factorisation simple}{n\textdegree4}}{}{{\fontsize{10.2}{12.0}\selectfont
+  \textbf{1.} $G=4a^2+3a=a\times4a+a\times3=a(4a+3)$\\[\CorrEFourUsed]
+  \textbf{2.} $H=5b-4b^2=b\times5-b\times4b=b(5-4b)$\\[\CorrEFourUsed]
+  \textbf{3.} $I=6c+7c^2=c\times6+c\times7c=c(6+7c)$\\[\CorrEFourUsed]
+  \textbf{4.} $J=10c^2-9c=c\times10c-c\times9=c(10c-9)$\\[\CorrEFourUsed]
+  \textbf{5.} $K=-8d+5d^2=d\times(-8)+d\times5d=d(-8+5d)$\\[\CorrEFourUsed]
+  \textbf{6.} $L=-3d^2-7d=-d\times3d+(-d)\times7=-d(3d+7)$}}{}{}{}{CardYellow}
+  \tcbitem \CardColor{\CardTitle{L.7.}{Factorisation simple}{n\textdegree3}}{}{{\fontsize{10.2}{12.0}\selectfont
+  \textbf{1.} $A=6x+6y=6\times x+6\times y=6(x+y)$\\[\CorrEFourUsed]
+  \textbf{2.} $B=3x+21=3\times x+3\times7=3(x+7)$\\[\CorrEFourUsed]
+  \textbf{3.} $C=24x-11x^2=x\times24-x\times11x=x(24-11x)$\\[\CorrEFourUsed]
+  \textbf{4.} $D=5x-60=5\times x-5\times12=5(x-12)$\\[\CorrEFourUsed]
+  \textbf{5.} $E=-7x+28=7\times(-x)+7\times4=7(-x+4)$\\[\CorrEFourUsed]
+  \textbf{6.} $F=-30-10x=-10\times3+(-10)\times x=-10(3+x)$\\[-0.4mm]
+  \hfill\includegraphics[width=8.5mm]{assets/crops/figures/l7_n3_smiley_user.png}}}{}{}{}{CardYellow}
+  \tcbitem \CardColor{\CardTitle{L.7.}{Factorisation simple}{n\textdegree6}}{}{{\fontsize{8.8}{10.3}\selectfont
+  \begin{minipage}[t]{0.49\linewidth}
+  \textbf{1.} $S=7x^2+14x=7x\times x+7x\times2=7x(x+2)$\\[\CorrEFourUsed]
+  \textbf{2.} $T=54y^2-24y=6y\times9y-6y\times4=6y(9y-4)$\\[\CorrEFourUsed]
+  \textbf{3.} $U=15z^2-40z=5z\times3z-5z\times8=5z(3z-8)$\\[\CorrEFourUsed]
+  \textbf{4.} $V=-21t-18t^2=-3t\times7+(-3t)\times6t=-3t(7+6t)$
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+  \textbf{5.} $W=-4x^2+16x^3=4x^2\times(-1)+4x^2\times4x=4x^2(-1+4x)$\\[\CorrEFourUsed]
+  \textbf{6.} $X=-25t^3-t=-t\times25t^2+(-t)\times1=-t(25t^2+1)$\\[\CorrEFourUsed]
+  \textbf{7.} $Y=8a^2b+15ab^2=ab\times8a+ab\times15b=ab(8a+15b)$\\[\CorrEFourUsed]
+  \textbf{8.} $Z=25x^2y-5xy-10xy^2=5xy(x-1-2y)$
+  \end{minipage}}}{}{}{}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.7.}{Factorisation simple}{n\textdegree5}}{}{{\fontsize{10.2}{12.0}\selectfont
+  Remarque : dans tout cet exercice, il faut faire apparaître un facteur 1 avant de factoriser.\\[\CorrEFiveUsed]
+  \textbf{1.} $M=3x+3=3\times x+3\times1=3(x+1)$\\[\CorrEFourUsed]
+  \textbf{2.} $N=7-7x=7\times1-7\times x=7(1-x)$\\[\CorrEFourUsed]
+  \textbf{3.} $O=21t-7=7\times3t-7\times1=7(3t-1)$\\[\CorrEFourUsed]
+  \textbf{4.} $P=10t+t=10\times t+1\times t=(10+1)\times t=11t$\\[\CorrEFourUsed]
+  \textbf{5.} $Q=3x^2+x=x\times3x+x\times1=x(3x+1)$\\[\CorrEFourUsed]
+  \textbf{6.} $R=-n^2-n=n\times(-n)+n\times(-1)=-n(n+1)$}}{}{}{}{CardYellow}
+  \tcbitem \CardColor{\CardTitle{L.8.}{Développement double}{n\textdegree2}}{}{$G=10t^2-19t-56$\\
+  $H=6x^2-19x+10$\\
+  $I=-15y^2+7y+2$\\
+  $K=-2z^2+z+15$}{}{}{}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.8.}{Développement double}{n\textdegree1}}{}{$L=(4t+5)(2t+3)=8t^2+22t+15$\\
+  $M=(4t+5)(2t-3)=8t^2-2t-15$\\
+  $N=(4t-5)(2t-3)=8t^2-22t+15$}{}{}{}{CardGreen}
+}
+
+\newpage
+\Sheet{Calcul littéral}
+{%
+  \tcbitem \CardColor{\CardTitle{L.8.}{Développement double}{n\textdegree3}}{}{\CardConsigneListe
+  {Développe puis réduis chaque expression.\\
+  Aide : $(4t+3)^2=(4t+3)(4t+3)$}
+  {$O=(4t+3)^2$\\
+  $P=(8u-1)^2$}}{3 min}{Prérequis :\\ N.4 (n\textdegree1-2) ; L.8 (n\textdegree1)}{1}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.8.}{Développement double}{n\textdegree4}}{}{\CardConsigneListe
+  {Développe puis réduis chaque expression :}
+  {$N=6+(5x-2)(3-4x)$\\
+  $P=5y-(4y+3)(-2y-5)$\\
+  $R=6(2z-1)(3-z)$}}{6 min}{Prérequis :\\ L.2 ; L.3 ; L.5 ; L.8 (n\textdegree1)}{1}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.8.}{Développement double}{n\textdegree5}}{}{\CardConsigneBlocLibre
+  {On considère deux rectangles.}
+  {\FigLEightRects\\
+  \textbf{1.} Exprimer l'aire de chacun en fonction de $x$ puis développer et réduire.\\
+  \textbf{2.} Ces rectangles ont-ils la meme aire quelle que soit la valeur de $x$ ?}}{6 min}{Prérequis :\\ L.4 (n\textdegree3) ; L.8 (n\textdegree1)}{1}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.9.}{Factorisation complexe}{n\textdegree1}}{}{\CardConsigneListe
+  {Recopie puis factorise :}
+  {$A=x(x-5)+7(x-5)$\\
+  $B=(3x+2)(x-5)+(2x+1)(3x+2)$\\
+  $C=(4x-3)(2x+5)+(4x-3)(7x-1)$}}{5 min}{Prérequis :\\ L.3 ; L.5 (n\textdegree3) ; L.7}{1}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.9.}{Factorisation complexe}{n\textdegree2}}{}{\CardConsigneListe
+  {Recopie puis factorise :}
+  {$D=(6x+1)(5x-2)-(4x-10)(5x-2)$\\
+  $E=(7x+3)(-5x+6)-(-5x+6)(-x-4)$\\
+  $F=(6x+1)(5x-2)-(-4x+1)(5x-2)$}}{6 min}{Prérequis :\\ L.3 ; L.5 (n\textdegree3) ; L.7}{1}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.9.}{Factorisation complexe}{n\textdegree3}}{}{\CardConsigneListe
+  {Recopie puis factorise :}
+  {$G=(x-9)^2-(2x-11)(x-9)$\\
+  $H=(-4x+6)(7x-9)-(7x-9)$\\
+  $F=(-5x+3)(2x-7)-(4x-1)(-5x+3)$}}{6 min}{Prérequis :\\ N.4 (n\textdegree2) ; L.7 (n\textdegree5) ; L.9}{1}{CardBlue}
+}
+{%
+  \tcbitem \CardColor{\CardTitle{L.8.}{Développement double}{n\textdegree4}}{}{{\fontsize{9.1}{10.0}\selectfont
+  \CardSplitRightAside[0.76][0.22][11.2mm]{
+  \textbf{$N$} $=6+(5x-2)(3-4x)$\\
+  $N=6+5x\times3+5x\times(-4x)-2\times3-2\times(-4x)$\\
+  $N=6+15x-20x^2-6+8x$\\
+  $N=\textcolor{LinkRed}{-20x^2+23x}$\\
+  \textbf{$P$} $=5y-(4y+3)(-2y-5)$\\
+  $P=5y-[4y\times(-2y)+4y\times(-5)+3\times(-2y)+3\times(-5)]$\\
+  $P=5y-(-8y^2-20y-6y-15)$\\
+  $P=5y-(\textcolor{CardGreen!70!black}{-8y^2-26y-15})$\\
+  $P=\textcolor{LinkRed}{8y^2+31y+15}$\\
+  \textbf{$R$} $=6(2z-1)(3-z)$\\
+  $R=6[2z\times3+2z\times(-z)-1\times3-1\times(-z)]$\\
+  $R=6(6z-2z^2-3+z)$\\
+  $R=6(-2z^2+7z-3)$\\
+  $R=\textcolor{LinkRed}{-12z^2+42z-18}$
+  }{
+  \CardAsideHintBox{\CardHintArrow\ On d\'eveloppe d'abord en \textcolor{LinkRed}{laissant le signe} devant les parenth\`eses.}
+  \vspace{0.8mm}
+  \CardAsideHintBox{\CardHintArrow\ Puis on \textcolor{CardGreen!70!black}{r\'eduit} les termes de m\^eme nature.}
+  }}}{}{}{}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.8.}{Développement double}{n\textdegree3}}{}{\textbf{$O=(4t+3)^2$}\\
+  $O=(4t+3)(4t+3)$\\
+  $O=4t\times4t+4t\times3+3\times4t+3\times3$\\
+  $O=16t^2+12t+12t+9$\\
+  $O=\textcolor{LinkRed}{16t^2+24t+9}$\\[0.3mm]
+  \textbf{$P=(8u-1)^2$}\\
+  $P=(8u-1)(8u-1)$\\
+  $P=8u\times8u+8u\times(-1)-1\times8u-1\times(-1)$\\
+  $P=64u^2-8u-8u+1$\\
+  $P=\textcolor{LinkRed}{64u^2-16u+1}$}{}{}{}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.9.}{Factorisation complexe}{n\textdegree1}}{}{\textit{Un facteur commun peut être une expression entre parenthèses.}\\
+  \textit{On ouvre alors les crochets puis on recopie les facteurs restants à l'intérieur.}\\
+  \textit{On termine en réduisant l'expression obtenue.}\\[0.2mm]
+  \textbf{1.} $A=\textcolor{LinkRed}{x(x-5)+7(x-5)}=(x-5)(x+7)$\\[0.15mm]
+  \textbf{2.} $B=\textcolor{LinkRed}{(3x+2)(x-5)+(2x+1)(3x+2)}$\\
+  $B=(\textcolor{LinkRed}{3x+2})[(x-5)+(2x+1)]$\\
+  $B=(3x+2)(3x-4)$\\[0.15mm]
+  \textbf{3.} $C=\textcolor{LinkRed}{(4x-3)(2x+5)+(4x-3)(7x-1)}$\\
+  $C=(\textcolor{LinkRed}{4x-3})[(2x+5)+(7x-1)]$\\
+  $C=(4x-3)(9x+4)$}{}{}{}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.8.}{Développement double}{n\textdegree5}}{}{\CardSplitRightAside[0.74][0.24][8mm]{
+  \textbf{1.} Soit $\mathcal{A}_1$ l'aire du rectangle de gauche :\\
+  $\mathcal{A}_1=(7x+3)(4x+5)$\\
+  $\mathcal{A}_1=7x\times4+7x\times5+3\times4+3\times5$\\
+  $\mathcal{A}_1=28x^2+35x+12x+15$\\
+  $\mathcal{A}_1=\textcolor{LinkRed}{28x^2+47x+15}$\\
+  Soit $\mathcal{A}_2$ l'aire du rectangle de droite :\\
+  $\mathcal{A}_2=(14x+3)(2x+5)$\\
+  $\mathcal{A}_2=14x\times2x+14x\times5+3\times2x+3\times5$\\
+  $\mathcal{A}_2=28x^2+70x+6x+15$\\
+  $\mathcal{A}_2=\textcolor{LinkRed}{28x^2+76x+15}$\\[0.2mm]
+  \textbf{2.} On observe que les deux expressions obtenues sont différentes.\\
+  Pour $x=1$, $\mathcal{A}_1=28\times1^2+47\times1+15=90$ et $\mathcal{A}_2=28\times1^2+76\times1+15=119$.\\
+  Donc ces deux rectangles n'ont pas la même aire pour toute valeur de $x$.
+  }{
+  \CardAsideHintBox{\CardHintArrow\ On d\'eveloppe en ouvrant les parenth\`eses puis on \textcolor{CardGreen!70!black}{r\'eduit}.}
+  \vspace{1.2mm}
+  \CardAsideHintBox{\CardHintArrow\ Les coefficients devant $x$ sont diff\'erents : \textcolor{LinkRed}{$47$} et \textcolor{LinkRed}{$76$}.}
+  }}{}{}{}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.9.}{Factorisation complexe}{n\textdegree3}}{}{{\fontsize{13.8}{15.8}\selectfont
+  \textbf{1.} $G=\textcolor{CardGreen!70!black}{(x-9)^2}-(2x-11)(x-9)$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$G=(x-9)\left[(x-9)-(2x-11)\right]$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$G=(x-9)(-x+2)$\\[\CorrEFiveUsed]
+  \textbf{2.} $H=(-4x+6)(7x-9)-\textcolor{CardGreen!70!black}{(7x-9)}$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$H=(7x-9)\left[(-4x+6)-1\right]$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$H=(7x-9)(-4x+5)$\\[\CorrEFiveUsed]
+  \textbf{3.} $F=(-5x+3)(2x-7)-(4x-1)(-5x+3)$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$F=(-5x+3)\left[(2x-7)-(4x-1)\right]$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$F=(-5x+3)(-2x-6)$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$F=\textcolor{CardGreen!70!black}{-2}(-5x+3)(x+3)$}}{}{}{}{CardBlue}
+  \tcbitem \CardColor{\CardTitle{L.9.}{Factorisation complexe}{n\textdegree2}}{}{{\fontsize{8.4}{9.2}\selectfont
+  \setlength{\tabcolsep}{0pt}
+  \renewcommand{\arraystretch}{0.92}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.73\linewidth}@{\hspace{0.9mm}}>{\raggedright\arraybackslash}p{0.24\linewidth}@{}}
+  \textbf{1.} $D=(6x+1)(5x-2)-\textcolor{CardGreen!70!black}{(4x-10)}(5x-2)$\\[-0.15mm]
+  \hspace*{\CorrQuestionIndent}\hspace*{11mm}\CardDistribArrows\\[-0.5mm]
+  \hspace*{\CorrQuestionIndent}$D=(5x-2)\left[(6x+1)-(4x-10)\right]$\\[-0.1mm]
+  \hspace*{\CorrQuestionIndent}$D=(5x-2)(2x+11)$
+  &
+  \CardRuleDashedBox[19.0mm]{\footnotesize\CardWarningSign\ au signe «$-$» qu'on d\'eveloppe !}
+  \\
+  \textbf{2.} $E=(7x+3)(-5x+6)-\textcolor{CardGreen!70!black}{(-5x+6)}(-x-4)$\\[-0.15mm]
+  \hspace*{\CorrQuestionIndent}\hspace*{11mm}\CardDistribArrows\\[-0.5mm]
+  \hspace*{\CorrQuestionIndent}$E=(-5x+6)\left[(7x+3)-(-x-4)\right]$\\[-0.1mm]
+  \hspace*{\CorrQuestionIndent}$E=(-5x+6)(8x+7)$
+  &
+  \CardRuleDashedBox[19.0mm]{\footnotesize\CardWarningSign\ au signe «$-$» qu'on d\'eveloppe !}
+  \\
+  \textbf{3.} $F=(6x+1)(5x-2)-\textcolor{CardGreen!70!black}{(-4x+1)}(5x-2)$\\[-0.15mm]
+  \hspace*{\CorrQuestionIndent}\hspace*{11mm}\CardDistribArrows\\[-0.5mm]
+  \hspace*{\CorrQuestionIndent}$F=(5x-2)\left[(6x+1)-(-4x+1)\right]$\\[-0.1mm]
+  \hspace*{\CorrQuestionIndent}$F=(5x-2)(10x)$
+  &
+  \CardRuleDashedBox[19.0mm]{\footnotesize\CardWarningSign\ au signe «$-$» qu'on d\'eveloppe !}
+  \end{tabular}}}{}{}{}{CardGreen}
+}
+
+\newpage
+\SheetOneCol{Calcul littéral}
+{%
+  \tcbitem \CardColor{\CardTitle{L.10.}{Problèmes}{n\textdegree1}}{}{Voici un carré et un triangle isocèle dont les longueurs des côtés sont exprimées en fonction de $x$.\\
+  \FigLTenShapes\\
+  \textbf{1.} Écrire une expression littérale qui donne le périmètre de chacune des deux figures en fonction de $x$.\\
+  \textbf{2.} Développer et réduire chacune de ces deux expressions.\\
+  \textbf{3.} Ces deux figures ont-elles le meme périmètre quelle que soit la valeur de $x$ ? Demontre.}{10 min}{Prérequis :\\ L.3 ; L.4 (n\textdegree1) ; L.5}{1}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.10.}{Problèmes}{n\textdegree2}}{}
+                {\CardConsigneProgrammeBloc
+                {On considère le programme de calcul suivant :}
+                {\ProgramCalcZone{\ProgramCalcBoxSingleFive{}{Choisir un nombre}{Ajouter 2 à ce nombre}{Prendre le carré du résultat précédent}{Soustraire le carré du nombre de départ au résultat précédent}{}{0}}}
+                {
+                \textbf{1.} Si on choisit $2$, vérifier qu'on obtient 12 comme résultat.\\
+                \textbf{2.} Si on choisit $-8$, quel résultat obtient-on ?\\
+                \textbf{3.} Si l'on choisit $x$ comme nombre de départ, exprimer en fonction de $x$ le résultat final de ce programme de calcul.\\
+                \textbf{4.} Montrer que $(x+2)^2-x^2=4x+4$.\\
+                \textbf{5.} Si on choisit un nombre entier au départ, est-il exact que le résultat du programme est toujours un multiple de 4 ? Justifier.}}{15 min}{Prérequis :\\ N.4 (n\textdegree4) ; L.3 ; L.6 ; L.7 ; L.9 ; Ar.1}{1}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.10.}{Problèmes}{n\textdegree3}}{}{%
+  On considère le programme de calcul suivant :\\
+  \CardSplitColumns[0.36][0.62]{
+  \centering
+  \raisebox{3.8mm}{\includegraphics[width=1.14\linewidth,height=52mm,keepaspectratio]{assets/crops/figures/l10_flow_user.png}}
+  }{
+  \textbf{1.} Si on choisit le nombre 7, vérifier qu'on obtient 49 à la fin du programme.\\
+  \textbf{2.} Si on choisit le nombre $-4$, quel résultat obtient-on à la fin du programme ?\\
+  On note $x$ le nombre choisi au départ.\\
+  \textbf{3.} Exprimer en fonction de $x$ le résultat obtenu.\\
+  \textbf{4.} Développer et réduire $(x+5)(x-5)$.\\
+  \textbf{5.} Démontrer ou invalider la conjecture de Sarah :\\
+  « Avec ce programme de calcul, quel que soit le nombre choisi au départ, le résultat obtenu est toujours le carré du nombre de départ. »
+  }}{15 min}{Prérequis :\\ L.3. ; L.6. ; L.9.}{1}{CardGreen}
+}
+{%
+  \tcbitem \CardColor{\CardTitle{L.10.}{Problèmes}{n\textdegree1}}{}{\textbf{1.} Soit $P_1$ le périmètre du carré et $P_2$ celui du triangle isocèle.\\
+  \hspace*{2mm}$P_1=4\times(x+3)$ et $P_2=2\times(x+6)+2x$\\[0.5mm]
+  \textbf{2.} $P_1=4\times(x+3)$\\
+  \hspace*{2mm}$P_1=4\times x+4\times3$\\
+  \hspace*{2mm}$P_1=4x+12$\\[0.4mm]
+  \hspace*{2mm}$P_2=2\times(x+6)+2x$\\
+  \hspace*{2mm}$P_2=2\times x+2\times6+2x$\\
+  \hspace*{2mm}$P_2=2x+12+2x$\\
+  \hspace*{2mm}$P_2=4x+12$\\[0.6mm]
+  \textbf{3.} On vient de démontrer que pour tout nombre $x$, $P_1=P_2=4x+12$.\\
+  Oui, ces deux figures ont le même périmètre quelle que soit la valeur de $x$.}{}{}{}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.10.}{Problèmes}{n\textdegree2}}{}{\CardSplitColumns[0.50][0.47]{
+  \textbf{1.} $\bullet\ 2+2=4$\\
+  \hspace*{4.2mm}$\bullet\ 4^2=16$\\
+  \hspace*{4.2mm}$\bullet\ 16-2^2=16-4=12$\\
+  En prenant $2$, on obtient bien $12$ comme résultat.\\
+  \textit{On pouvait également écrire (méthode experte)} :\\
+  \hspace*{2mm}$(2+2)^2-2^2=4^2-4=16-4=12$\\[0.8mm]
+  \textbf{2.} $\bullet\ -8+2=-6$\\
+  \hspace*{4.2mm}$\bullet\ (-6)^2=36$\\
+  \hspace*{4.2mm}$\bullet\ 36-(-8)^2=36-64=-28$\\
+  En prenant $-8$, on obtient $-28$ comme résultat.\\
+  \textit{On pouvait également écrire (méthode experte)} :\\
+  \hspace*{2mm}$(-8+2)^2-(-8)^2=(-6)^2-64=36-64=-28$\\[0.8mm]
+  \textbf{3.} $P(x)=(x+2)^2-x^2$
+  }{
+  \textbf{4.} $P(x)=(x+2)(x+2)-x^2$\\
+  \hspace*{2mm}$P(x)=x^2+2x+2x+4-x^2$\\
+  \hspace*{2mm}$P(x)=4x+4$.\\[1.0mm]
+  \textbf{5.} Si l'on choisit un nombre entier au départ $x$, le programme donnera comme résultat $P(x)=4x+4$.\\
+  Être un multiple de 4, c'est s'écrire sous la forme $4\times k$ où $k$ est un nombre entier.\\
+  En factorisant l'expression, on obtient :\\
+  \hspace*{2mm}$P(x)=4x+4=4\times(x+1)$ où $x+1$ est un nombre entier.\\
+  Donc le programme donne bien un multiple de 4 comme résultat, et ce quel que soit le nombre de départ entier choisi.
+  }}{}{}{}{CardGreen}
+  \tcbitem \CardColor{\CardTitle{L.10.}{Problèmes}{n\textdegree3}}{}{\textbf{1.} $\bullet\ 7+5=12$ \hspace*{8mm} $\bullet\ 7-5=2$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$\bullet\ 12\times2=24$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$\bullet\ 24+25=49$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}En prenant $7$, on obtient bien $49$ comme résultat.\\[\CorrEFiveUsed]
+  \textbf{2.} $\bullet\ -4+5=1$ \hspace*{8mm} $\bullet\ -4-5=-9$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$\bullet\ 1\times(-9)=-9$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$\bullet\ -9+25=16$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}En prenant $-4$, on obtient $16$ comme résultat.\\[\CorrEFiveUsed]
+  \textbf{3.} $P(x)=(x+5)\times(x-5)+25$\\[\CorrEFourUsed]
+  \textbf{4.} $(x+5)(x-5)=x^2-5x+5x-25=x^2-25$\\[\CorrEFiveUsed]
+  \textbf{5.} Pour tout nombre $x$ choisi au départ :\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$P(x)=(x+5)(x-5)+25=x^2-25+25=x^2$\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}Sarah a raison, le résultat obtenu est toujours le carré du nombre de départ $x$.}{}{}{}{CardGreen}
+}
+
+\newpage
+\Sheet{Calcul littéral}
+{%
+  \tcbitem \CardColor{\CardTitle{L.11.}{Programme de calcul}{n\textdegree1}}{}
+                {\CardConsigneProgrammeBloc
+                {On considère le programme de calcul suivant :}
+                {\ProgramCalcZone{\ProgramCalcBoxSingleFive{}{Choisir un nombre.}{Calculer son double.}{Soustraire 1.}{Calculer le carré du résultat obtenu.}{Soustraire 64.}{0}}}
+                {
+                \textbf{a.} Montrer que, si on choisit 4 comme nombre de départ, on obtient $-15$.\\
+                \textbf{b.} Si on appelle $x$ le nombre de départ, écrire une expression qui traduit le programme.\\
+                \textbf{c.} On considère $G=(2x-1)^2-64$. Factoriser $G$.\\
+                \textbf{d.} Pour chaque valeur de $x$, calculer $G$ en utilisant l'expression de \textbf{c} :\\
+                \hspace*{2mm}$\bullet\ x=0$ \hspace{6mm}
+                $\bullet\ x=\dfrac{1}{2}$ \hspace{6mm}
+                $\bullet\ x=-\dfrac{7}{2}$ \hspace{6mm}
+                $\bullet\ x=\dfrac{9}{2}$}}{9 min}{Prérequis :\\ L.6 ; L.9}{1}{CardRed}
+  \tcbitem \CardColor{\CardTitle{L.11.}{À compléter}{n\textdegree2}}{}{}{}{}{}{CardRed}
+  \tcbitem \CardColor{\CardTitle{L.11.}{À compléter}{n\textdegree3}}{}{}{}{}{}{CardRed}
+  \tcbitem \CardColor{\CardTitle{L.11.}{À compléter}{n\textdegree4}}{}{}{}{}{}{CardRed}
+  \tcbitem \CardColor{\CardTitle{L.11.}{À compléter}{n\textdegree5}}{}{}{}{}{}{CardRed}
+  \tcbitem \CardColor{\CardTitle{L.11.}{À compléter}{n\textdegree6}}{}{}{}{}{}{CardRed}
+}
+{%
+  % Verso miroir pour impression recto/verso
+  \tcbitem \CardColor{\CardTitle{L.11.}{À compléter}{n\textdegree2}}{}{}{}{}{}{CardRed}
+  \tcbitem \CardColor{\CardTitle{L.11.}{Programme de calcul}{n\textdegree1}}{}{{\fontsize{8.8}{10.5}\selectfont
+  \textbf{a.} Pour $x=4$ :\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$G(4)=(2\times4-1)^2-64$\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$G(4)=(8-1)^2-64$\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$G(4)=7^2-64$\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$G(4)=49-64$\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$G(4)=-15$\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}On obtient bien $-15$.\\[\CorrEFiveUsed]
+  \textbf{b.} Si le nombre de départ est $x$ :\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$\bullet$ Son double est $2x$.\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$\bullet$ Puis on soustrait 1 : $2x-1$.\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$\bullet$ On élève au carré : $(2x-1)^2$.\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$\bullet$ Puis on soustrait 64 : $(2x-1)^2-64$.\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}Donc $G(x)=(2x-1)^2-64$.\\[\CorrEFiveUsed]
+  \textbf{c.} Factorisation de $G$ :\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$G=(2x-1)^2-64$\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$G=(2x-1)^2-8^2$\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$G=\big[(2x-1)-8\big]\times\big[(2x-1)+8\big]$\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$G=(2x-9)\times(2x+7)$\\[\CorrEFiveUsed]
+  \textbf{d.} En utilisant $G=(2x-9)\times(2x+7)$ :\\[\CorrEFourUsed]
+  \hspace*{\CorrQuestionIndent}$\bullet\ x=0$\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$G(0)=(2\times0-9)\times(2\times0+7)=(-9)\times7=-63$\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$\bullet\ x=\dfrac{1}{2}$\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$G\!\left(\dfrac{1}{2}\right)=\left(2\times\dfrac{1}{2}-9\right)\times\left(2\times\dfrac{1}{2}+7\right)=(-8)\times8=-64$\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$\bullet\ x=-\dfrac{7}{2}$\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$G\!\left(-\dfrac{7}{2}\right)=\left(2\times-\dfrac{7}{2}-9\right)\times\left(2\times-\dfrac{7}{2}+7\right)=(-16)\times0=0$\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$\bullet\ x=\dfrac{9}{2}$\\[0.1mm]
+  \hspace*{\CorrQuestionIndent}$G\!\left(\dfrac{9}{2}\right)=\left(2\times\dfrac{9}{2}-9\right)\times\left(2\times\dfrac{9}{2}+7\right)=0\times16=0$}}{}{}{}{CardRed}
+  \tcbitem \CardColor{\CardTitle{L.11.}{À compléter}{n\textdegree4}}{}{}{}{}{}{CardRed}
+  \tcbitem \CardColor{\CardTitle{L.11.}{À compléter}{n\textdegree3}}{}{}{}{}{}{CardRed}
+  \tcbitem \CardColor{\CardTitle{L.11.}{À compléter}{n\textdegree6}}{}{}{}{}{}{CardRed}
+  \tcbitem \CardColor{\CardTitle{L.11.}{À compléter}{n\textdegree5}}{}{}{}{}{}{CardRed}
+}
+
+\end{document}

@@ -1,0 +1,45 @@
+\NewDocumentCommand{\RectoRaster}{+m}{%
+\begin{tcbitemize}[
+  raster columns=2,
+  raster rows=3,
+  raster column skip=\CardColSep,
+  raster row skip=\CardRowSep,
+  blankest
+]
+#1
+\end{tcbitemize}
+}
+
+\NewDocumentCommand{\VersoRaster}{+m}{%
+\begin{tcbitemize}[
+  raster columns=2,
+  raster rows=3,
+  raster column skip=\CardColSep,
+  raster row skip=\CardRowSep,
+  blankest
+]
+#1
+\end{tcbitemize}
+}
+
+\NewDocumentCommand{\RectoRasterOneCol}{+m}{%
+\begin{tcbitemize}[
+  raster columns=1,
+  raster rows=3,
+  raster row skip=\CardRowSep,
+  blankest
+]
+#1
+\end{tcbitemize}
+}
+
+\NewDocumentCommand{\VersoRasterOneCol}{+m}{%
+\begin{tcbitemize}[
+  raster columns=1,
+  raster rows=3,
+  raster row skip=\CardRowSep,
+  blankest
+]
+#1
+\end{tcbitemize}
+}

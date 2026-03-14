@@ -1,0 +1,79 @@
+\newcommand{\ClockIconPath}{Images/Horloge.png}
+\newcommand{\CalcIconOkPath}{Images/Calculatrice_ok.png}
+\newcommand{\CalcIconNoPath}{Images/Calculatrice_interdite.png}
+\newcommand{\CorrigeBadgePath}{Images/Corrige.png}
+\newcommand{\PrereqLabelPath}{Images/Prerequis3_outer_only.png}
+\newcommand{\LeconIconPath}{Images/Lecon_icon.png}
+
+% Tailles harmonisees avec la maquette
+\newcommand{\ClockIconHeight}{8.8mm}
+\newcommand{\CalcIconHeight}{11.4mm}
+\newcommand{\PrereqLabelHeight}{9.2mm}
+\newcommand{\LeconIconHeight}{6.5mm}
+\newcommand{\LeconIconRaise}{-0.42ex}
+\newcommand{\LeconIconTextGap}{1.0mm}
+\newcommand{\LeconTextRaise}{0.18ex}
+\newcommand{\CorrigeTitleIconHeight}{10.2mm}
+\newcommand{\CorrigeTitleIconGap}{1.0mm}
+\newcommand{\CorrigeTitleIconRaise}{-0.08ex}
+
+\newcommand{\ClockIcon}{%
+  \IfFileExists{\ClockIconPath}{%
+    \raisebox{-0.2ex}{\includegraphics[height=\ClockIconHeight]{\ClockIconPath}}%
+  }{%
+    \textbf{[H]}%
+  }%
+}
+
+% Calculatrice "autorisee" (utilisee actuellement partout)
+\newcommand{\CalcIcon}{%
+  \IfFileExists{\CalcIconOkPath}{%
+    \includegraphics[height=\CalcIconHeight,trim={0 3bp 0 0},clip]{\CalcIconOkPath}%
+  }{%
+    \textbf{[C]}%
+  }%
+}
+
+% Variante disponible si besoin plus tard
+\newcommand{\CalcIconForbidden}{%
+  \IfFileExists{\CalcIconNoPath}{%
+    \includegraphics[height=\CalcIconHeight,trim={0 3bp 0 0},clip]{\CalcIconNoPath}%
+  }{%
+    \textbf{[X]}%
+  }%
+}
+
+\newcommand{\CorrigeBadge}{%
+  \IfFileExists{\CorrigeBadgePath}{%
+    \includegraphics[width=18mm]{\CorrigeBadgePath}%
+  }{%
+    \textbf{CORRIGÉ}%
+  }%
+}
+
+% Icône Corrigé pour la zone titre (plus compacte que le badge bas de carte).
+\newcommand{\CorrigeTitleIcon}{%
+  \IfFileExists{\CorrigeBadgePath}{%
+    \includegraphics[height=\CorrigeTitleIconHeight]{\CorrigeBadgePath}%
+  }{%
+    \textbf{CORRIGÉ}%
+  }%
+}
+
+\newcommand{\LeconIcon}{%
+  \IfFileExists{\LeconIconPath}{%
+    \raisebox{\LeconIconRaise}{\includegraphics[height=\LeconIconHeight]{\LeconIconPath}}%
+  }{%
+    \textbf{[L]}%
+  }%
+}
+
+\newcommand{\PrereqLabelGraphic}{%
+  \IfFileExists{\PrereqLabelPath}{%
+    \includegraphics[
+      height=\PrereqLabelHeight
+    ]{\PrereqLabelPath}%
+  }{%
+    {\textcolor{PrereqAccent}{Prérequis}}%
+  }%
+}

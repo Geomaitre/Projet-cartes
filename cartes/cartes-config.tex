@@ -1,0 +1,278 @@
+% ===================== Couleurs =====================
+\definecolor{CardRed}{RGB}{230,0,0}
+\definecolor{CardYellow}{RGB}{230,220,0}
+\definecolor{CblaYellow}{RGB}{255,215,0}
+\definecolor{CblaYellowLSeven}{RGB}{255,232,95}
+\definecolor{CardGreen}{RGB}{0,170,95}
+\definecolor{CardBlue}{RGB}{70,120,200}
+\definecolor{BlueTitle}{RGB}{0,112,192}
+\definecolor{LinkRed}{RGB}{220,0,0}
+\definecolor{PrereqPurple}{RGB}{112,48,160}
+\colorlet{PrereqAccent}{PrereqPurple!80!black}
+
+% ===================== Grille =====================
+% Avec marge page de 3.5mm, un espacement de 7mm donne un bord
+% identique autour des cartes si l'on coupe au centre des traits.
+\newlength{\CardColSep}\setlength{\CardColSep}{7mm}
+\newlength{\CardRowSep}\setlength{\CardRowSep}{7mm}
+\newlength{\CardHeight}
+\setlength{\CardHeight}{\dimexpr(\textheight-2\CardRowSep)/3\relax}
+
+% ===================== Chapitre (par planche) =====================
+\newcommand{\ChapterName}{Calcul littéral}
+\newcommand{\SetChapter}[1]{\renewcommand{\ChapterName}{#1}}
+
+% ===================== Footer positions =====================
+\newcommand{\FooterEdgeGap}{2.8mm}
+\newcommand{\FooterBaselineY}{\FooterEdgeGap}
+\newcommand{\ChapterX}{3mm}
+\newcommand{\ChapterY}{\FooterBaselineY}
+\newcommand{\PrereqX}{3mm}
+\newcommand{\PrereqY}{\dimexpr\FooterBaselineY-0.35mm\relax}
+
+% Centre horloge/temps
+\newcommand{\IconsY}{4.0mm}
+\newcommand{\TimeY}{\FooterBaselineY}
+\newcommand{\ClockTimeGap}{0.9mm}
+
+% Calculatrice (par rapport AU CENTRE)
+\newcommand{\CalcDX}{-14mm}
+\newcommand{\CalcDY}{\dimexpr\FooterBaselineY-0.2mm\relax}
+\newcommand{\CalcTrimBottom}{3bp}
+
+% Réserve verticale anti-chevauchement texte/footer
+\newcommand{\CardFooterReserveBase}{4.2mm}
+\newcommand{\CardFooterReserveIcons}{10.8mm}
+\newcommand{\CardFooterReserveCorrige}{9.2mm}
+\newcommand{\CardFooterReservePrereqLabel}{5.2mm}
+% Reserve z5 (enonces), mesuree depuis le bas de z0:
+% - sans prerequis: couvre calculatrice/horloge (image la plus haute du bandeau),
+% - avec prerequis: couvre aussi l'image Prerequis au-dessus de pvio.
+\newcommand{\CardFooterReserveZFiveNoPrereq}{14.2mm}
+\newcommand{\CardFooterReserveZFiveWithPrereq}{16.2mm}
+
+% Distribution verticale auto (enonces uniquement)
+% Espace minimal au-dessus et en-dessous du contenu avant repartition.
+\newcommand{\AutoTopContentMinGap}{1.2mm}
+\newcommand{\AutoBottomContentMinGap}{1.2mm}
+\newcommand{\AutoTopContentMinGapCorr}{0.9mm}
+\newcommand{\AutoBottomContentMinGapCorr}{0.9mm}
+\newlength{\CorrContentDistributeHeight}
+\setlength{\CorrContentDistributeHeight}{\dimexpr\CardHeight-19mm\relax}
+\newlength{\CorrContentDistributeMax}
+\setlength{\CorrContentDistributeMax}{\dimexpr\CorrContentDistributeHeight-2mm\relax}
+\newlength{\CorrContentSemiMax}
+\setlength{\CorrContentSemiMax}{\dimexpr\CorrContentDistributeHeight+10mm\relax}
+
+% Ecart vertical entre le titre et la ligne "Voir ..."
+\newcommand{\TitleTopGap}{3.3mm}
+% m2: marge interieure de reference du cadre colore.
+\newcommand{\CardInnerMarginMTwo}{0.8mm}
+% Base commune des espaces de zones: e1 = e2 = e3.
+\newcommand{\ZoneGap}{2.0mm}
+\newcommand{\StatementFixedEOne}{1.2mm}
+\newcommand{\StatementEOneMinNoZTwo}{1.0mm}
+\newcommand{\TitleToVoirGap}{\ZoneGap}
+\newcommand{\HeaderToContentGap}{\ZoneGap}
+\newcommand{\ConsigneToBodyGap}{\ZoneGap}
+\newcommand{\StatementQuestionGap}{\ZoneGap}
+\newcommand{\ConsigneTopGap}{0.85mm}
+\newcommand{\ConsigneToProgramGap}{1.30mm}
+\newcommand{\ProgramToQuestionsGap}{1.30mm}
+\newcommand{\ProgramZoneTopGap}{0.00mm}
+\newcommand{\ProgramZoneBottomGap}{0.00mm}
+\newcommand{\ProgramTextGap}{1.25mm}
+% Variables d'espacement pour cartes avec programme(s) de calcul:
+% - epc1: titre -> ligne de presentation (gere majoritairement par le layout global)
+% - epc2: ligne de presentation -> haut des cadres programme
+% - epc3: bas des cadres programme -> debut des questions
+\newcommand{\ProgramEpcOne}{0.00mm}
+\newcommand{\ProgramEpcTwo}{1.25mm}
+\newcommand{\ProgramEpcThree}{1.25mm}
+\newcommand{\ContentTopMinGap}{0.4mm}
+% Hauteur reservee quand la ligne "Voir ..." est absente
+\newcommand{\VoirLineReserve}{5.6mm}
+
+% z0 = zone globale utile a l'interieur du cadre colore (apres marges m2).
+% Corps (z3+z4): taille uniforme par carte, identique partout dans le contenu.
+\newcommand{\CardBodyFontStatement}{\fontsize{10.4}{12.5}\selectfont}
+\newcommand{\CardBodyFontCorrection}{\fontsize{10.8}{13.1}\selectfont}
+\newcommand{\CardBodyStatementFontSizePt}{10.4}
+\newcommand{\CardBodyStatementBaselinePt}{12.5}
+\newcommand{\CardBodyCorrectionFontSizePt}{10.8}
+\newcommand{\CardBodyCorrectionBaselinePt}{13.1}
+\newcommand{\CardBodyParSkipStatement}{0.40mm}
+\newcommand{\CardBodyParSkipCorrection}{0.34mm}
+\newcommand{\CardBodyLineSpreadStatement}{1.08}
+\newcommand{\CardBodyLineSpreadCorrection}{1.13}
+\newcommand{\CardBodyParSkipCorrectionAiry}{0.52mm}
+\newcommand{\CardBodyLineSpreadCorrectionAiry}{1.18}
+\newcommand{\CorrQuestionBaseGap}{1.25mm}
+\newcommand{\CorrQuestionMaxGap}{3.20mm}
+\newcommand{\CorrQuestionIndent}{4.8mm}
+\newcommand{\StatementQuestionIndent}{4.8mm}
+\newcommand{\StatementSubQuestionLabelWidth}{3.2mm}
+\newcommand{\StatementSubQuestionGap}{0.45mm}
+\newcommand{\CorrSubQuestionLabelWidth}{3.2mm}
+\newcommand{\CorrSubQuestionGap}{0.45mm}
+% e4/e5 (corriges): e4 = espace entre lignes d'une meme question,
+% e5 = espace entre deux questions consecutives.
+\newcommand{\CorrEFour}{0.45mm}
+\newcommand{\CorrEFive}{1.45mm}
+% Bornes dynamiques de repartition verticale en zone z0 (corriges).
+\newcommand{\CorrZoneGapMax}{12.0mm}
+\newcommand{\CorrEFourMin}{0.35mm}
+\newcommand{\CorrEFourDeltaToEOne}{0.30mm}
+\newcommand{\CorrectionHeaderReserveNoRecall}{3.8mm}
+\newcommand{\BodyTuneStepPt}{0.5}
+\newcommand{\BodyTuneSlackTarget}{1.0mm}
+\newcommand{\BodyTuneMaxGrowPt}{1.4}
+\newcommand{\BodyTuneMaxShrinkPt}{1.2}
+\newcommand{\StatementContentDistributeHeight}{\dimexpr\CardHeight-27mm\relax}
+\newcommand{\EmergencyGapShrinkStep}{0.16mm}
+
+% Profils automatiques de mise en page (global, sans reglage carte-par-carte)
+% Statement - standard
+\newcommand{\StmtProfileLoopsStandard}{5}
+\newcommand{\StmtProfileGapDivStandard}{7}
+\newcommand{\StmtProfileSlackStandard}{1.0mm}
+\newcommand{\StmtProfileGrowStandard}{1.4}
+\newcommand{\StmtProfileShrinkStandard}{1.2}
+\newcommand{\StmtProfileGapMinStandard}{0.7mm}
+\newcommand{\StmtProfileGapMaxStandard}{4.0mm}
+% Statement - dense (beaucoup de lignes/questions)
+\newcommand{\StmtProfileLoopsDense}{6}
+\newcommand{\StmtProfileGapDivDense}{8}
+\newcommand{\StmtProfileSlackDense}{0.7mm}
+\newcommand{\StmtProfileGrowDense}{1.0}
+\newcommand{\StmtProfileShrinkDense}{1.8}
+\newcommand{\StmtProfileGapMinDense}{0.6mm}
+\newcommand{\StmtProfileGapMaxDense}{3.2mm}
+% Statement - structure (tableaux/images/boxes/programmes)
+\newcommand{\StmtProfileLoopsStructure}{7}
+\newcommand{\StmtProfileGapDivStructure}{9}
+\newcommand{\StmtProfileSlackStructure}{0.6mm}
+\newcommand{\StmtProfileGrowStructure}{1.2}
+\newcommand{\StmtProfileShrinkStructure}{1.5}
+\newcommand{\StmtProfileGapMinStructure}{0.6mm}
+\newcommand{\StmtProfileGapMaxStructure}{3.0mm}
+% Statement - programme de calcul (zpc)
+\newcommand{\StmtProfileLoopsProgram}{16}
+\newcommand{\StmtProfileGapDivProgram}{1}
+\newcommand{\StmtProfileSlackProgram}{0.1mm}
+\newcommand{\StmtProfileGrowProgram}{4.0}
+\newcommand{\StmtProfileShrinkProgram}{2.0}
+\newcommand{\StmtProfileGapMinProgram}{0.7mm}
+\newcommand{\StmtProfileGapMaxProgram}{32.0mm}
+% Repartition verticale specifique aux cartes avec zone programme:
+% on aere epc1/epc2/epc3/e5 et on limite e6 pour eviter un vide final trop grand.
+\newcommand{\StmtProgramEpcOneFactor}{2.20}
+\newcommand{\StmtProgramEpcTwoFactor}{2.80}
+\newcommand{\StmtProgramEpcThreeFactor}{2.60}
+\newcommand{\StmtProgramEFiveFactor}{3.50}
+\newcommand{\StmtProgramESixFactor}{0.08}
+\newcommand{\StmtProgramEpcMin}{2.0mm}
+\newcommand{\StmtProgramESixMin}{0.10mm}
+\newcommand{\StmtProgramESixMax}{0.40mm}
+% Regle globale: e6 (z4 -> z5) doit rester egal a m2.
+\newcommand{\StmtProgramESixTargetWithPrereq}{\CardInnerMarginMTwo}
+\newcommand{\StmtProgramESixTargetNoPrereq}{\CardInnerMarginMTwo}
+% Plafond des espaces unifies epc/e2/e3 pour cartes "programme"
+% afin d'eviter une tete trop aeree qui pousse les questions vers z5.
+\newcommand{\StmtProgramUnifiedGapMax}{9.0mm}
+
+% Correction - standard/dense/structure
+\newcommand{\CorrProfileLoopsStandard}{5}
+\newcommand{\CorrProfileGapDivStandard}{6}
+\newcommand{\CorrProfileSlackStandard}{1.0mm}
+\newcommand{\CorrProfileGrowStandard}{1.4}
+\newcommand{\CorrProfileShrinkStandard}{1.2}
+\newcommand{\CorrProfileGapMinStandard}{0.8mm}
+\newcommand{\CorrProfileGapMaxStandard}{12.0mm}
+\newcommand{\CorrProfileLoopsDense}{6}
+\newcommand{\CorrProfileGapDivDense}{7}
+\newcommand{\CorrProfileSlackDense}{0.7mm}
+\newcommand{\CorrProfileGrowDense}{1.0}
+\newcommand{\CorrProfileShrinkDense}{2.0}
+\newcommand{\CorrProfileGapMinDense}{0.6mm}
+\newcommand{\CorrProfileGapMaxDense}{8.0mm}
+\newcommand{\CorrProfileLoopsStructure}{7}
+\newcommand{\CorrProfileGapDivStructure}{8}
+\newcommand{\CorrProfileSlackStructure}{0.6mm}
+\newcommand{\CorrProfileGrowStructure}{0.8}
+\newcommand{\CorrProfileShrinkStructure}{2.2}
+\newcommand{\CorrProfileGapMinStructure}{0.6mm}
+\newcommand{\CorrProfileGapMaxStructure}{6.8mm}
+
+% ===================== z5 (footer enonces) =====================
+% Systeme de zones base sur coordonnees:
+% - zone z5 globale
+% - sous-zone droite z5_prereq
+% - sous-zone gauche z5_main (chapitre + calc + horloge + temps)
+\newcommand{\ZFiveInsetX}{0.8mm}
+\newcommand{\ZFiveInsetY}{0.8mm}
+\newcommand{\ZFiveHeight}{12.4mm}
+\newcommand{\ZFiveGapMainToPrereq}{2.0mm}
+
+% Sous-zone prerequis (droite)
+\newcommand{\ZFivePrereqWidth}{40mm}
+\newcommand{\ZFivePrereqRightPad}{0.0mm}
+\newcommand{\ZFivePrereqCenterXShift}{0.0mm}
+\newcommand{\ZFivePrereqBottomPad}{\ZFiveCblaGap}
+\newcommand{\ZFivePrereqLabelGap}{-0.50mm}
+\newcommand{\ZFivePrereqLabelOddExtraDrop}{-0.10mm}
+% cbla: reference d'espacement des cartes blanches prerequis.
+% On l'utilise pour:
+% - l'ecart lateral cartes blanches <-> pvio,
+% - l'ecart bas cartes blanches <-> pvio,
+% - l'ecart entre cartes blanches.
+\newcommand{\ZFiveCblaGap}{1.30mm}
+\newcommand{\ZFivePrereqGroupPadX}{\ZFiveCblaGap}
+\newcommand{\ZFivePrereqGroupPadTop}{\ZFiveCblaGap}
+\newcommand{\ZFivePrereqGroupPadBottom}{\ZFiveCblaGap}
+\newcommand{\ZFivePrereqGroupLineWidth}{0.75pt}
+\newcommand{\ZFivePrereqGroupCorner}{1.1mm}
+\newcommand{\ZFivePrereqGroupFill}{black!10}
+\newcommand{\ZFivePrereqGroupDraw}{black}
+\newcommand{\ZFiveSlotSize}{6.5mm}
+\newcommand{\ZFiveSlotWidth}{\ZFiveSlotSize}
+\newcommand{\ZFiveSlotHeight}{\ZFiveSlotSize}
+\newcommand{\ZFiveSlotGap}{\ZFiveCblaGap}
+\newcommand{\ZFiveSlotLineWidth}{1.15pt}
+% Profil z5 pour grandes cartes (SheetOneCol / L10...)
+\newcommand{\ZFivePrereqWidthOneCol}{52mm}
+\newcommand{\ZFivePrereqCenterXShiftOneCol}{0.0mm}
+\newcommand{\ZFiveSlotSizeOneCol}{7.1mm}
+\newcommand{\ZFiveSlotGapOneCol}{1.6mm}
+\newcommand{\ZFiveTimeRightPadOneCol}{7.4mm}
+\newcommand{\ZFiveClockToTimeGapOneCol}{1.2mm}
+\newcommand{\ZFivePrereqLabelScaleOneCol}{1.12}
+\newcommand{\ZFiveClockCenterXShift}{0.0mm}
+\newcommand{\ZFiveClockCenterXShiftOneCol}{0.0mm}
+
+% Sous-zone main (gauche)
+\newcommand{\ZFiveChapterX}{0.2mm}
+\newcommand{\ZFiveChapterY}{0.15mm}
+\newcommand{\ZFiveTimeRightPad}{4.2mm}
+\newcommand{\ZFiveClockToTimeGap}{1.0mm}
+\newcommand{\ZFiveTimeBaselineY}{0.45mm}
+\newcommand{\ZFiveTimeToClockXShift}{0.0mm}
+\newcommand{\ZFiveIconCenterY}{7.4mm}
+\newcommand{\ZFiveCalcBottomY}{0.15mm}
+\newcommand{\ZFiveCalcToClockGap}{14.4mm}
+
+% Compression horizontale (1 ligne obligatoire pour z1 et z2)
+% La taille de police reste fixe; seule la largeur typographique est compressee.
+\newcommand{\TitleMinXScale}{0.72}
+\newcommand{\LeconMinXScale}{0.83}
+\newcommand{\CorrigeTitleMinXScale}{0.80}
+
+% ===================== Mode recto/verso =====================
+\newif\ifCorrectionSide
+\CorrectionSidefalse
+\newcommand{\CorrectionsOn}{\CorrectionSidetrue}
+\newcommand{\CorrectionsOff}{\CorrectionSidefalse}
+
+% ===================== Mode grille =====================
+\newif\ifOneColLayout
+\OneColLayoutfalse

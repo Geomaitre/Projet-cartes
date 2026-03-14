@@ -1,0 +1,33 @@
+\makeatletter
+\newsavebox{\VoirBox}
+\newsavebox{\FitMeasureBox}
+
+\newcommand{\VoirFont}{\normalsize\bfseries} % FIXE sur toutes les cartes
+\newcommand{\VoirMinXScale}{0.82}            % compression horizontale min
+
+% FitToWidthX : compresse en X uniquement (hauteur inchangée)
+\newcommand{\FitToWidthX}[3]{%
+  \sbox{\FitMeasureBox}{#3}%
+  \ifdim\wd\FitMeasureBox>#1
+    \dimen0=#1\relax
+    \dimen2=\wd\FitMeasureBox\relax
+    \edef\ScaleFactor{\strip@pt\dimexpr\dimen0/\dimen2\relax}%
+    \ifdim\dimexpr\ScaleFactor pt\relax < \dimexpr #2 pt\relax
+      \scalebox{#2}[1]{#3}%
+    \else
+      \scalebox{\ScaleFactor}[1]{#3}%
+    \fi
+  \else
+    #3%
+  \fi
+}
+
+% Ligne Voir centrée sur la largeur interne
+\newcommand{\VoirLine}[1]{%
+  \makebox[\tcbtextwidth][c]{%
+    \textcolor{LinkRed}{%
+      \FitToWidthX{\tcbtextwidth}{\VoirMinXScale}{\mbox{{\VoirFont$\rightarrow$\, #1}}}%
+    }%
+  }%
+}
+\makeatother

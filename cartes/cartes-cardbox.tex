@@ -1,0 +1,2144 @@
+% Mesure de contenu pour activer la distribution verticale des corriges
+% uniquement quand le texte est suffisamment court.
+\newsavebox{\CorrectionMeasureBox}
+\newsavebox{\StatementMeasureBox}
+\newlength{\CorrectionMeasureHeight}
+\newlength{\StatementMeasureHeight}
+\newlength{\CorrectionSlackHeight}
+\newlength{\StatementSlackHeight}
+\newlength{\StatementTotalHeight}
+\newlength{\StatementHeaderReserve}
+\newlength{\StatementFooterReserve}
+\newlength{\StatementFooterBaseReserve}
+\newlength{\StatementFitLimit}
+% Marges haut/bas effectivement utilisees autour du contenu enonce.
+\newlength{\StatementTopPadUsed}
+\newlength{\StatementBottomPadUsed}
+% e6 mesure explicitement a chaque iteration:
+% distance verticale entre fin du contenu et haut du bandeau inferieur z5.
+\newlength{\StatementESixMeasured}
+% Espace visuel reel entre fin du contenu et haut de z5
+% (inclut l'interstice mini bas ajoute par AutoDistribute).
+\newlength{\StatementVisibleGapMeasured}
+\newlength{\CorrectionTuneTargetSlack}
+\newlength{\CorrDynamicZoneGap}
+\newlength{\CorrDynamicEFour}
+\newlength{\CorrDynamicEFive}
+\newlength{\CorrDynamicFontSize}
+\newlength{\CorrDynamicBaseline}
+\newlength{\CorrFontMax}
+\newlength{\CorrFontMin}
+\newlength{\CorrBaselineMax}
+\newlength{\CorrBaselineMin}
+\newlength{\CorrDynamicParSkip}
+\newlength{\StmtDynamicZoneGap}
+\newlength{\StmtDynamicFontSize}
+\newlength{\StmtDynamicBaseline}
+\newlength{\StmtFontMax}
+\newlength{\StmtFontMin}
+\newlength{\StmtBaselineMax}
+\newlength{\StmtBaselineMin}
+\newlength{\StmtDynamicParSkip}
+\newlength{\StmtDynamicESix}
+\newlength{\StmtProgramEpcOneGap}
+\newlength{\StmtProgramEpcTwoGap}
+\newlength{\StmtProgramEpcThreeGap}
+\newlength{\StmtProgramEFiveGap}
+\newlength{\StmtProgramUnifiedGap}
+\newlength{\StmtProgramGapFloor}
+\newlength{\StmtProgramSlack}
+\newlength{\StmtProgramSlackTolerance}
+\newlength{\StmtProgramStep}
+\newlength{\StmtProgramBestAbsSlack}
+\newlength{\StmtProgramBestGap}
+\newlength{\StmtProgramBestFont}
+\newlength{\StmtProgramBestBaseline}
+\newcount\CorrTuneIter
+\newcount\StmtTuneIter
+\newcount\StmtProgramTuneIter
+\newif\ifStmtProgramContinue
+\newcommand{\ProgramFooterReserveTighten}{3.0mm}
+\newcommand{\StmtTuneLoopsUsed}{\StmtProfileLoopsStandard}
+\newcommand{\StmtGapDivisorUsed}{\StmtProfileGapDivStandard}
+\newcommand{\StmtSlackTargetUsed}{\StmtProfileSlackStandard}
+\newcommand{\StmtFontGrowUsed}{\StmtProfileGrowStandard}
+\newcommand{\StmtFontShrinkUsed}{\StmtProfileShrinkStandard}
+\newcommand{\StmtGapMinUsed}{\StmtProfileGapMinStandard}
+\newcommand{\StmtGapMaxUsed}{\StmtProfileGapMaxStandard}
+\newcommand{\CorrTuneLoopsUsed}{\CorrProfileLoopsStandard}
+\newcommand{\CorrGapDivisorUsed}{\CorrProfileGapDivStandard}
+\newcommand{\CorrSlackTargetUsed}{\CorrProfileSlackStandard}
+\newcommand{\CorrFontGrowUsed}{\CorrProfileGrowStandard}
+\newcommand{\CorrFontShrinkUsed}{\CorrProfileShrinkStandard}
+\newcommand{\CorrGapMinUsed}{\CorrProfileGapMinStandard}
+\newcommand{\CorrGapMaxUsed}{\CorrProfileGapMaxStandard}
+\newcommand{\LayoutActivateStatementProgramProfile}{%
+  \LayoutStatementProgramProfiletrue%
+  \renewcommand{\StmtTuneLoopsUsed}{\StmtProfileLoopsProgram}%
+  \renewcommand{\StmtGapDivisorUsed}{\StmtProfileGapDivProgram}%
+  \renewcommand{\StmtSlackTargetUsed}{\StmtProfileSlackProgram}%
+  \renewcommand{\StmtFontGrowUsed}{\StmtProfileGrowProgram}%
+  \renewcommand{\StmtFontShrinkUsed}{\StmtProfileShrinkProgram}%
+  \renewcommand{\StmtGapMinUsed}{\StmtProfileGapMinProgram}%
+  \renewcommand{\StmtGapMaxUsed}{\StmtProfileGapMaxProgram}%
+}
+\newcommand{\CardBodyFontStatementUsed}{\CardBodyFontStatement}
+\newcommand{\CardBodyFontCorrectionUsed}{\CardBodyFontCorrection}
+\newcommand{\LayoutStatementParSkipUsed}{\CardBodyParSkipStatement}
+\newcommand{\LayoutStatementLineSpreadUsed}{\CardBodyLineSpreadStatement}
+\newcommand{\StatementEOneUsed}{\TitleToVoirGap}
+\newcommand{\StatementETwoUsed}{\HeaderToContentGap}
+\newcommand{\StatementEThreeUsed}{\ConsigneToBodyGap}
+\newcommand{\StatementEFiveUsed}{\StatementQuestionGap}
+\newcommand{\StatementESixUsed}{\StatementQuestionGap}
+\newcommand{\ProgramEpcOneUsed}{\ProgramEpcOne}
+\newcommand{\ProgramEpcTwoUsed}{\ProgramEpcTwo}
+\newcommand{\ProgramEpcThreeUsed}{\ProgramEpcThree}
+\newcommand{\LayoutCorrectionParSkipUsed}{\CardBodyParSkipCorrection}
+\newcommand{\LayoutCorrectionLineSpreadUsed}{\CardBodyLineSpreadCorrection}
+\newcommand{\CorrEFourUsed}{\CorrEFour}
+\newcommand{\CorrEFiveUsed}{\CorrEFive}
+\newlength{\ZFiveSlotsPackWidth}
+\newlength{\ZFiveSlotsPackHalfWidth}
+\newlength{\ZFivePrereqLabelYShift}
+\newcount\LayoutPrereqCountInt
+\newif\ifCardManualLayout
+\CardManualLayoutfalse
+\newif\ifLayoutStatementProgramProfile
+\LayoutStatementProgramProfilefalse
+\newcommand{\LayoutCurrentPrereqColor}{PrereqAccent}
+\newcommand{\StatementSubQLead}[1]{%
+  \hspace*{\StatementQuestionIndent}%
+  \makebox[\StatementSubQuestionLabelWidth][l]{\textbf{#1.}}%
+  \hspace*{\StatementSubQuestionGap}%
+  \hangindent=\dimexpr\StatementQuestionIndent+\StatementSubQuestionLabelWidth+\StatementSubQuestionGap\relax
+  \hangafter=1\relax
+}
+\newcommand{\StatementMainQLead}[1]{%
+  \makebox[4.6mm][l]{\textbf{#1.}}%
+  \hspace*{0.45mm}%
+  \hangindent=\dimexpr4.6mm+0.45mm\relax
+  \hangafter=1\relax
+  \ignorespaces
+}
+\newcommand{\CorrectionSubQLead}[1]{%
+  \hspace*{\CorrQuestionIndent}%
+  \makebox[\CorrSubQuestionLabelWidth][l]{\textbf{#1.}}%
+  \hspace*{\CorrSubQuestionGap}%
+  \hangindent=\dimexpr\CorrQuestionIndent+\CorrSubQuestionLabelWidth+\CorrSubQuestionGap\relax
+  \hangafter=1\relax
+}
+\newcommand{\CorrectionMainQLead}[1]{%
+  \makebox[4.6mm][l]{\textbf{#1.}}%
+  \hspace*{0.45mm}%
+  \hangindent=\dimexpr4.6mm+0.45mm\relax
+  \hangafter=1\relax
+  \ignorespaces
+}
+
+% Preparation des cases "Prerequis" a partir du texte passe a la carte.
+\ExplSyntaxOn
+\seq_new:N \g_layout_prereq_items_seq
+\seq_new:N \l__layout_prereq_expanded_seq
+\seq_new:N \l__layout_prereq_categories_seq
+\seq_new:N \l__layout_prereq_entries_seq
+\seq_new:N \l__layout_prereq_parts_seq
+\seq_new:N \l__layout_prereq_numbers_seq
+\tl_new:N \l__layout_prereq_raw_tl
+\tl_new:N \l__layout_prereq_item_tl
+\tl_new:N \l__layout_prereq_display_tl
+\tl_new:N \l__layout_voir_display_tl
+\tl_new:N \l__layout_corr_spaced_tl
+\tl_new:N \l__layout_corr_indent_protect_tl
+\tl_new:N \l__layout_stmt_spaced_tl
+\tl_new:N \l__layout_stmt_indent_protect_tl
+\tl_new:N \l__layout_stmt_hspace_break_protect_tl
+\dim_new:N \l__layout_corr_qgap_dim
+\dim_new:N \l__layout_corr_slack_dim
+\int_new:N \l__layout_stmt_qcount_int
+\int_new:N \l__layout_corr_qcount_int
+\int_new:N \l__layout_corr_qbreaks_int
+\int_new:N \l__layout_stmt_lines_int
+\int_new:N \l__layout_corr_lines_int
+\prop_new:N \g_layout_card_color_prop
+\prop_new:N \g_layout_category_first_color_prop
+\seq_new:N \l__layout_card_match_seq
+\tl_new:N \l__layout_card_category_tl
+\tl_new:N \l__layout_card_number_tl
+\tl_new:N \l__layout_prereq_frame_color_tl
+\tl_new:N \l__layout_card_target_tl
+\tl_new:N \l__layout_prereq_target_tl
+\cs_generate_variant:Nn \prop_if_in:NnTF { NVTF }
+\cs_generate_variant:Nn \prop_get:NnNT { NVNT }
+\cs_generate_variant:Nn \prop_get:NnNT { NxNT }
+\cs_generate_variant:Nn \prop_get:NnNTF { NVNTF }
+
+\cs_new_protected:Npn \layout_prereq_normalize_category:N #1
+  {
+    \tl_trim_spaces:N #1
+    \regex_replace_all:nnN { \s+ } {} #1
+    \regex_replace_once:nnN { \.+ \Z } {} #1
+  }
+
+\cs_new_protected:Npn \layout_prereq_add_category:n #1
+  {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \layout_prereq_normalize_category:N \l_tmpa_tl
+    \tl_if_blank:VTF \l_tmpa_tl
+      {}
+      {
+        \seq_if_in:NVF \l__layout_prereq_categories_seq \l_tmpa_tl
+          { \seq_put_right:NV \l__layout_prereq_categories_seq \l_tmpa_tl }
+      }
+  }
+\cs_generate_variant:Nn \layout_prereq_add_category:n { V }
+
+\cs_new_protected:Npn \layout_prereq_normalize_numberspec:N #1
+  {
+    \tl_trim_spaces:N #1
+    \tl_replace_all:Nnn #1 {n\textdegree} {}
+    \tl_replace_all:Nnn #1 {et} {-}
+    \tl_replace_all:Nnn #1 {Et} {-}
+    \tl_replace_all:Nnn #1 {ET} {-}
+    \regex_replace_all:nnN { \s+ } {} #1
+  }
+
+\cs_new_protected:Npn \layout_prereq_add_number_item:nn #1#2
+  {
+    \seq_put_right:Nx \l__layout_prereq_expanded_seq { #1~(n\textdegree#2) }
+  }
+
+\cs_new_protected:Npn \layout_prereq_add_numbers_from_list:nn #1#2
+  {
+    \seq_set_split:Nnn \l__layout_prereq_numbers_seq {-} {#2}
+    \int_zero:N \l_tmpa_int
+    \seq_map_inline:Nn \l__layout_prereq_numbers_seq
+      {
+        \tl_set:Nn \l_tmpa_tl {##1}
+        \tl_trim_spaces:N \l_tmpa_tl
+        \tl_if_blank:VTF \l_tmpa_tl
+          {}
+          {
+            \layout_prereq_add_number_item:nn {#1} { \tl_use:N \l_tmpa_tl }
+            \int_incr:N \l_tmpa_int
+          }
+      }
+    \int_compare:nNnT { \l_tmpa_int } = { 0 }
+      { \seq_put_right:Nn \l__layout_prereq_expanded_seq {#1} }
+  }
+\cs_generate_variant:Nn \layout_prereq_add_numbers_from_list:nn { nV }
+
+\cs_new_protected:Npn \layout_prereq_parse_entry:n #1
+  {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_trim_spaces:N \l_tmpa_tl
+    \tl_if_blank:VTF \l_tmpa_tl
+      {}
+      {
+        \seq_set_split:NnV \l__layout_prereq_parts_seq {(} \l_tmpa_tl
+        \tl_clear:N \l_tmpc_tl
+        \tl_set:Nx \l_tmpb_tl { \seq_item:Nn \l__layout_prereq_parts_seq {1} }
+        \int_compare:nNnT { \seq_count:N \l__layout_prereq_parts_seq } > { 1 }
+          { \tl_set:Nx \l_tmpc_tl { \seq_item:Nn \l__layout_prereq_parts_seq {2} } }
+        \tl_replace_all:Nnn \l_tmpc_tl {)} {}
+
+        \layout_prereq_normalize_category:N \l_tmpb_tl
+        \tl_if_blank:VTF \l_tmpb_tl
+          {}
+          {
+            \layout_prereq_add_category:V \l_tmpb_tl
+            \layout_prereq_normalize_numberspec:N \l_tmpc_tl
+
+            \tl_if_blank:VTF \l_tmpc_tl
+              {
+                \seq_put_right:NV \l__layout_prereq_expanded_seq \l_tmpb_tl
+              }
+              {
+                \tl_if_in:VnTF \l_tmpc_tl {a}
+                  {
+                    \tl_if_in:VnTF \l_tmpc_tl {-}
+                      {
+                        \layout_prereq_add_numbers_from_list:nV
+                          { \tl_use:N \l_tmpb_tl }
+                          \l_tmpc_tl
+                      }
+                      {
+                        \seq_set_split:NnV \l__layout_prereq_numbers_seq {a} \l_tmpc_tl
+                        \int_compare:nNnTF { \seq_count:N \l__layout_prereq_numbers_seq } = { 2 }
+                          {
+                            \int_set:Nn \l_tmpa_int { \seq_item:Nn \l__layout_prereq_numbers_seq {1} }
+                            \int_set:Nn \l_tmpb_int { \seq_item:Nn \l__layout_prereq_numbers_seq {2} }
+                            \int_compare:nTF { \l_tmpa_int <= \l_tmpb_int }
+                              {
+                                \int_step_inline:nnnn { \l_tmpa_int } { 1 } { \l_tmpb_int }
+                                  { \layout_prereq_add_number_item:nn { \tl_use:N \l_tmpb_tl } {##1} }
+                              }
+                              {
+                                \int_step_inline:nnnn { \l_tmpa_int } { -1 } { \l_tmpb_int }
+                                  { \layout_prereq_add_number_item:nn { \tl_use:N \l_tmpb_tl } {##1} }
+                              }
+                          }
+                          {
+                            \layout_prereq_add_numbers_from_list:nV
+                              { \tl_use:N \l_tmpb_tl }
+                              \l_tmpc_tl
+                          }
+                      }
+                  }
+                  {
+                    \layout_prereq_add_numbers_from_list:nV
+                      { \tl_use:N \l_tmpb_tl }
+                      \l_tmpc_tl
+                  }
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \layout_prereq_parse_entry:n { V }
+
+\cs_new_protected:Npn \LayoutPreparePrereq #1
+  {
+    \seq_clear:N \g_layout_prereq_items_seq
+    \seq_clear:N \l__layout_prereq_expanded_seq
+    \seq_clear:N \l__layout_prereq_categories_seq
+    \tl_set:Nn \l__layout_prereq_raw_tl {#1}
+    % Supprime le libelle jusqu'au premier ":" (robuste aux variantes d'accent).
+    \regex_replace_once:nnN { \A \s* [^:]* : \s* } {} \l__layout_prereq_raw_tl
+    \tl_replace_all:Nnn \l__layout_prereq_raw_tl {\\} {;}
+    \seq_set_split:NnV \l__layout_prereq_entries_seq { ; } \l__layout_prereq_raw_tl
+    \seq_map_inline:Nn \l__layout_prereq_entries_seq
+      {
+        \tl_set:Nn \l__layout_prereq_item_tl {##1}
+        \tl_trim_spaces:N \l__layout_prereq_item_tl
+        \tl_if_blank:VTF \l__layout_prereq_item_tl
+          {}
+          {
+            \layout_prereq_parse_entry:V \l__layout_prereq_item_tl
+          }
+      }
+    % Si l'eclatement depasse 5 cases, repli en categories seules (max 5).
+    \int_compare:nNnTF { \seq_count:N \l__layout_prereq_expanded_seq } > { 5 }
+      {
+        \seq_map_inline:Nn \l__layout_prereq_categories_seq
+          {
+            \int_compare:nNnT { \seq_count:N \g_layout_prereq_items_seq } < { 5 }
+              { \seq_put_right:Nn \g_layout_prereq_items_seq {##1} }
+          }
+      }
+      {
+        \seq_set_eq:NN \g_layout_prereq_items_seq \l__layout_prereq_expanded_seq
+      }
+  }
+
+\cs_new:Npn \LayoutPrereqItem #1
+  {
+    \int_compare:nNnTF {#1} > { \seq_count:N \g_layout_prereq_items_seq }
+      {}
+      { \seq_item:Nn \g_layout_prereq_items_seq {#1} }
+  }
+
+\cs_new:Npn \LayoutPrereqDisplay #1
+  {
+    \tl_set:Nx \l__layout_prereq_display_tl {#1}
+    \tl_replace_all:Nnn \l__layout_prereq_display_tl {(} {\\}
+    \tl_replace_all:Nnn \l__layout_prereq_display_tl {)} {}
+    \tl_trim_spaces:N \l__layout_prereq_display_tl
+    \shortstack[c]{\tl_use:N \l__layout_prereq_display_tl}
+  }
+
+\cs_new:Npn \LayoutPrereqCountCapped
+  {
+    \int_eval:n { \int_min:nn { 5 } { \seq_count:N \g_layout_prereq_items_seq } }
+  }
+
+\cs_new:Npn \LayoutVoirDisplay #1
+  {
+    \tl_set:Nn \l__layout_voir_display_tl {#1}
+    \regex_replace_once:nnN { \A \s* [Vv]oir \s+ } {} \l__layout_voir_display_tl
+    \tl_trim_spaces:N \l__layout_voir_display_tl
+    \tl_use:N \l__layout_voir_display_tl
+  }
+
+\cs_new_protected:Npn \layout_extract_from_card_title:nNN #1#2#3
+  {
+    \tl_clear:N #2
+    \tl_clear:N #3
+    \layout_extract_from_card_title_aux:w #1 \q_stop #2 #3
+    \layout_prereq_normalize_category:N #2
+    \layout_prereq_normalize_numberspec:N #3
+    \regex_replace_all:nnN { [^0-9] } {} #3
+  }
+
+\cs_new_protected:Npn \layout_extract_from_card_title_aux:w \CardTitle#1#2#3\q_stop#4#5
+  {
+    \tl_set:Nn #4 {#1}
+    \tl_set:Nn #5 {#3}
+  }
+
+\cs_new_protected:Npn \layout_extract_from_prereq_item:nNN #1#2#3
+  {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_replace_all:Nnn \l_tmpa_tl {~} {}
+    \seq_set_split:NnV \l__layout_prereq_parts_seq {(} \l_tmpa_tl
+    \tl_set:Nx #2 { \seq_item:Nn \l__layout_prereq_parts_seq {1} }
+    \layout_prereq_normalize_category:N #2
+    \tl_clear:N #3
+    \int_compare:nNnT { \seq_count:N \l__layout_prereq_parts_seq } > { 1 }
+      {
+        \tl_set:Nx #3 { \seq_item:Nn \l__layout_prereq_parts_seq {2} }
+        \tl_replace_all:Nnn #3 {)} {}
+        \layout_prereq_normalize_numberspec:N #3
+        \regex_replace_all:nnN { [^0-9] } {} #3
+      }
+  }
+\cs_generate_variant:Nn \layout_extract_from_prereq_item:nNN { VNN }
+
+\cs_new_protected:Npn \LayoutRegisterCardColor #1#2
+  {
+    \layout_extract_from_card_title:nNN {#1} \l__layout_card_category_tl \l__layout_card_number_tl
+    \tl_if_blank:VTF \l__layout_card_category_tl
+      {}
+      {
+        \tl_if_blank:VTF \l__layout_card_number_tl
+          {}
+          {
+            \prop_gput:Nnx
+              \g_layout_card_color_prop
+              { \l__layout_card_category_tl | \l__layout_card_number_tl }
+              {#2}
+          }
+        \prop_if_in:NVTF \g_layout_category_first_color_prop \l__layout_card_category_tl
+          {}
+          { \prop_gput:Nnx \g_layout_category_first_color_prop { \l__layout_card_category_tl } {#2} }
+      }
+  }
+
+\cs_new_protected:Npn \LayoutSetPrereqFrameColorFromItem #1
+  {
+    \tl_set:Nx \l_tmpa_tl {#1}
+    \tl_set:Nn \l__layout_prereq_frame_color_tl {PrereqAccent}
+    \layout_extract_from_prereq_item:VNN \l_tmpa_tl \l__layout_card_category_tl \l__layout_card_number_tl
+    \tl_if_eq:NnT \l__layout_card_category_tl {L.1}  { \tl_set:Nn \l__layout_prereq_frame_color_tl {CardRed} }
+    \tl_if_eq:NnT \l__layout_card_category_tl {L.2}  { \tl_set:Nn \l__layout_prereq_frame_color_tl {CardRed} }
+    \tl_if_eq:NnT \l__layout_card_category_tl {L.3}  { \tl_set:Nn \l__layout_prereq_frame_color_tl {CardRed} }
+    \tl_if_eq:NnT \l__layout_card_category_tl {L.5}  { \tl_set:Nn \l__layout_prereq_frame_color_tl {CardYellow} }
+    \tl_if_eq:NnT \l__layout_card_category_tl {L.6}  { \tl_set:Nn \l__layout_prereq_frame_color_tl {CardGreen} }
+    \tl_if_eq:NnT \l__layout_card_category_tl {L.8}  { \tl_set:Nn \l__layout_prereq_frame_color_tl {CardGreen} }
+    \tl_if_eq:NnT \l__layout_card_category_tl {L.10} { \tl_set:Nn \l__layout_prereq_frame_color_tl {CardGreen} }
+    \tl_if_eq:NnT \l__layout_card_category_tl {L.11} { \tl_set:Nn \l__layout_prereq_frame_color_tl {CardRed} }
+    \tl_if_eq:NnT \l__layout_card_category_tl {L.4}
+      {
+        \tl_set:Nn \l__layout_prereq_frame_color_tl {CardRed}
+        \tl_if_eq:NnT \l__layout_card_number_tl {3} { \tl_set:Nn \l__layout_prereq_frame_color_tl {CardYellow} }
+        \tl_if_eq:NnT \l__layout_card_number_tl {4} { \tl_set:Nn \l__layout_prereq_frame_color_tl {CardGreen} }
+      }
+    \tl_if_eq:NnT \l__layout_card_category_tl {L.7}
+      {
+        \tl_set:Nn \l__layout_prereq_frame_color_tl {CblaYellowLSeven}
+        \tl_if_eq:NnT \l__layout_card_number_tl {6} { \tl_set:Nn \l__layout_prereq_frame_color_tl {CardGreen} }
+      }
+    \tl_if_eq:NnT \l__layout_card_category_tl {L.9}
+      {
+        \tl_set:Nn \l__layout_prereq_frame_color_tl {CardGreen}
+        \tl_if_eq:NnT \l__layout_card_number_tl {3} { \tl_set:Nn \l__layout_prereq_frame_color_tl {CardBlue} }
+      }
+    \tl_if_eq:NnTF \l__layout_prereq_frame_color_tl {PrereqAccent}
+      { \cs_set:Npn \LayoutCurrentPrereqColor {PrereqAccent} }
+      {
+        \tl_if_eq:NnTF \l__layout_prereq_frame_color_tl {CardYellow}
+          { \cs_set:Npn \LayoutCurrentPrereqColor {CblaYellow} }
+          { \cs_set:Npx \LayoutCurrentPrereqColor { \l__layout_prereq_frame_color_tl } }
+      }
+  }
+
+\cs_new_protected:Npn \layout_build_target_id:NNN #1#2#3
+  {
+    \tl_set_eq:NN \l_tmpa_tl #2
+    \tl_set_eq:NN \l_tmpb_tl #3
+    \layout_prereq_normalize_category:N \l_tmpa_tl
+    \layout_prereq_normalize_numberspec:N \l_tmpb_tl
+    \regex_replace_all:nnN { [^A-Za-z0-9] } {} \l_tmpa_tl
+    \regex_replace_all:nnN { [^0-9] } {} \l_tmpb_tl
+    \tl_if_blank:VTF \l_tmpa_tl
+      { \tl_set:Nn #1 { card-L1-n1 } }
+      {
+        \tl_if_blank:VTF \l_tmpb_tl
+          { \tl_set:Nn \l_tmpb_tl {1} }
+          {}
+        \tl_set:Nx #1 { card-\tl_use:N \l_tmpa_tl -n\tl_use:N \l_tmpb_tl }
+      }
+  }
+
+\cs_new_protected:Npn \LayoutSetCardTargetFromTitle #1
+  {
+    \layout_extract_from_card_title:nNN {#1} \l__layout_card_category_tl \l__layout_card_number_tl
+    \layout_build_target_id:NNN \l__layout_card_target_tl \l__layout_card_category_tl \l__layout_card_number_tl
+  }
+\cs_new:Npn \LayoutCardTarget { \tl_use:N \l__layout_card_target_tl }
+
+\cs_new_protected:Npn \LayoutSetPrereqTargetFromItem #1
+  {
+    \tl_set:Nx \l_tmpa_tl {#1}
+    \layout_extract_from_prereq_item:VNN \l_tmpa_tl \l__layout_card_category_tl \l__layout_card_number_tl
+    \layout_build_target_id:NNN \l__layout_prereq_target_tl \l__layout_card_category_tl \l__layout_card_number_tl
+  }
+\cs_new:Npn \LayoutPrereqTarget { \tl_use:N \l__layout_prereq_target_tl }
+
+
+
+\cs_new_protected:Npn \LayoutPrepareCorrectionSpacedContent:nn #1#2
+  {
+    \tl_set:Nn \l__layout_corr_spaced_tl {#1}
+    \tl_replace_all:Nnn \l__layout_corr_spaced_tl {\protect} {}
+    \tl_set:Nn \l__layout_corr_indent_protect_tl {@@LAYBR@@}
+    \regex_count:nnN { \c{textbf} } { \l__layout_corr_spaced_tl } \l__layout_corr_qcount_int
+    \int_set:Nn \l__layout_corr_qbreaks_int { \int_max:nn { 1 } { \l__layout_corr_qcount_int - 1 } }
+    \dim_set:Nn \l__layout_corr_qgap_dim { \CorrQuestionBaseGap }
+    \dim_set:Nn \l__layout_corr_slack_dim {#2}
+    \int_compare:nNnT { \l__layout_corr_qcount_int } > { 0 }
+      {
+        \dim_compare:nNnT { \l__layout_corr_slack_dim } > { 0pt }
+          {
+            \dim_set:Nn \l__layout_corr_qgap_dim
+              {
+                \dim_min:nn
+                  { \CorrQuestionMaxGap }
+                  {
+                    \CorrQuestionBaseGap
+                    +
+                    \l__layout_corr_slack_dim / ( \l__layout_corr_qbreaks_int + 2 )
+                  }
+              }
+          }
+        % Avant nouvelle question: impose le saut dynamique meme si un [..] existe deja.
+        \regex_replace_all:nnN
+          { \c{\\} \s* \[ [^\]]* \] \s* (\c{textbf} \s* \{ [0-9]+ \. \}) }
+          { \c{\\}[\dim_use:N \l__layout_corr_qgap_dim]\1 }
+          \l__layout_corr_spaced_tl
+        \regex_replace_all:nnN
+          { \c{\\} \s* (\c{textbf} \s* \{ [0-9]+ \. \}) }
+          { \c{\\}[\dim_use:N \l__layout_corr_qgap_dim]\1 }
+          \l__layout_corr_spaced_tl
+      }
+    % Indentation des lignes de suite: aligne le corps sous le texte de la question.
+    \int_compare:nNnT { \l__layout_corr_qcount_int } > { 0 }
+      {
+        % Protege d'abord les sauts avec argument optionnel \\\\[...].
+        \tl_replace_all:NnV \l__layout_corr_spaced_tl {\\[} \l__layout_corr_indent_protect_tl
+        \tl_replace_all:Nnn
+          \l__layout_corr_spaced_tl
+          {\\}
+          {\\\hspace*{\CorrQuestionIndent}}
+        \tl_replace_all:NVn
+          \l__layout_corr_spaced_tl
+          \l__layout_corr_indent_protect_tl
+          {\\[}
+        % Ne pas indenter le debut d'une nouvelle question numerotee.
+        \regex_replace_all:nnN
+          { \c{\\} \c{hspace*}\{\\CorrQuestionIndent\} \s* (\[ [^\]]* \] \s* \c{textbf} \s* \{ [0-9]+ \. \}) }
+          { \c{\\} \1 }
+          \l__layout_corr_spaced_tl
+        \regex_replace_all:nnN
+          { \c{\\} \c{hspace*}\{\\CorrQuestionIndent\} \s* (\c{textbf} \s* \{ [0-9]+ \. \}) }
+          { \c{\\} \1 }
+          \l__layout_corr_spaced_tl
+        % Sous-questions a./b./c.: applique un hanging indent global.
+        \regex_replace_all:nnN
+          { \c{\\} \s* \c{hspace\*}\{\\CorrQuestionIndent\} \s* \c{textbf} \s* \{ ([a-z]) \. \} \s* }
+          { \c{\\}\c{CorrectionSubQLead}\{\1\} }
+          \l__layout_corr_spaced_tl
+        \regex_replace_all:nnN
+          { \c{\\} \s* \c{textbf} \s* \{ ([a-z]) \. \} \s* }
+          { \c{\\}\c{CorrectionSubQLead}\{\1\} }
+          \l__layout_corr_spaced_tl
+        % Questions principales numerotees: hanging-indent direct robuste.
+        \regex_replace_once:nnN
+          { \A \s* \c{textbf} \s* \{ ([0-9]+) \. \} \s* }
+          { \c{noindent}\c{CorrectionMainQLead}\{\1\} }
+          \l__layout_corr_spaced_tl
+        \regex_replace_all:nnN
+          { \c{\\} \s* \[ ([^\]]*) \] \s* (\c{hspace\*}\{ [^\}]* \} \s*)? \c{textbf} \s* \{ ([0-9]+) \. \} \s* }
+          { \c{par}\c{vspace*}\{\1\}\c{noindent}\c{CorrectionMainQLead}\{\3\} }
+          \l__layout_corr_spaced_tl
+        \regex_replace_all:nnN
+          { \c{\\} \s* (\c{hspace\*}\{ [^\}]* \} \s*)? \c{textbf} \s* \{ ([0-9]+) \. \} \s* }
+          { \c{par}\c{noindent}\c{CorrectionMainQLead}\{\2\} }
+          \l__layout_corr_spaced_tl
+      }
+  }
+
+\cs_new:Npn \LayoutCorrectionSpacedContent
+  { \tl_use:N \l__layout_corr_spaced_tl }
+\cs_new_protected:Npn \LayoutPrepareCorrectionSpacedContent #1#2
+  { \LayoutPrepareCorrectionSpacedContent:nn {#1}{#2} }
+
+\cs_new_protected:Npn \LayoutPrepareStatementSpacedContent:n #1
+  {
+    \tl_set:Nn \l__layout_stmt_spaced_tl {#1}
+    \tl_replace_all:Nnn \l__layout_stmt_spaced_tl {\protect} {}
+    \tl_set:Nn \l__layout_stmt_indent_protect_tl {@@LAYBRSTMT@@}
+    \tl_set:Nn \l__layout_stmt_hspace_break_protect_tl {@@LAYHSSTMT@@}
+    \regex_count:nnN { \c{textbf} \s* \{ [0-9]+ \. \} } { \l__layout_stmt_spaced_tl } \l__layout_stmt_qcount_int
+    \int_compare:nNnT { \l__layout_stmt_qcount_int } > { 0 }
+      {
+        % e5: force un espacement entre questions numerotees.
+        \regex_replace_all:nnN
+          { \c{\\} \s* \[ [^\]]* \] \s* (\c{textbf} \s* \{ [0-9]+ \. \}) }
+          { \c{\\}[\StatementEFiveUsed]\1 }
+          \l__layout_stmt_spaced_tl
+        \regex_replace_all:nnN
+          { \c{\\} \s* (\c{textbf} \s* \{ [0-9]+ \. \}) }
+          { \c{\\}[\StatementEFiveUsed]\1 }
+          \l__layout_stmt_spaced_tl
+        % e3: avant la premiere question (consigne -> z4) si rupture deja presente.
+        \regex_replace_once:nnN
+          { \c{\\} \s* \[ [^\]]* \] \s* (\c{textbf} \s* \{ 1 \. \}) }
+          { \c{\\}[\StatementEThreeUsed]\1 }
+          \l__layout_stmt_spaced_tl
+        \regex_replace_once:nnN
+          { \c{\\} \s* (\c{textbf} \s* \{ 1 \. \}) }
+          { \c{\\}[\StatementEThreeUsed]\1 }
+          \l__layout_stmt_spaced_tl
+        % Indentation des lignes de suite:
+        % - applique une indentation par defaut apres chaque saut de ligne,
+        % - conserve les lignes deja indentees (ex: a., b.) sans double indentation.
+        \tl_replace_all:NnV \l__layout_stmt_spaced_tl {\\[} \l__layout_stmt_indent_protect_tl
+        \regex_replace_all:nnN
+          { \c{\\} \s* (\c{hspace\*}\{ [^\}]* \}) }
+          { @@LAYHSSTMT@@\1 }
+          \l__layout_stmt_spaced_tl
+        \tl_replace_all:Nnn
+          \l__layout_stmt_spaced_tl
+          {\\}
+          {\\\hspace*{\StatementQuestionIndent}}
+        \tl_replace_all:NVn
+          \l__layout_stmt_spaced_tl
+          \l__layout_stmt_indent_protect_tl
+          {\\[}
+        \tl_replace_all:Nnn
+          \l__layout_stmt_spaced_tl
+          {@@LAYHSSTMT@@}
+          {\\}
+        % Ne pas indenter le debut d'une nouvelle question numerotee.
+        \regex_replace_all:nnN
+          { \c{\\} \c{hspace*}\{\\StatementQuestionIndent\} \s* (\[ [^\]]* \] \s* \c{textbf} \s* \{ [0-9]+ \. \}) }
+          { \c{\\} \1 }
+          \l__layout_stmt_spaced_tl
+        \regex_replace_all:nnN
+          { \c{\\} \c{hspace*}\{\\StatementQuestionIndent\} \s* (\c{textbf} \s* \{ [0-9]+ \. \}) }
+          { \c{\\} \1 }
+          \l__layout_stmt_spaced_tl
+        % Sous-questions a./b./c.: applique un hanging indent global.
+        \regex_replace_all:nnN
+          { \c{\\} \s* \c{hspace\*}\{\\StatementQuestionIndent\} \s* \c{textbf} \s* \{ ([a-z]) \. \} \s* }
+          { \c{\\}\c{StatementSubQLead}\{\1\} }
+          \l__layout_stmt_spaced_tl
+        \regex_replace_all:nnN
+          { \c{\\} \s* \c{textbf} \s* \{ ([a-z]) \. \} \s* }
+          { \c{\\}\c{StatementSubQLead}\{\1\} }
+          \l__layout_stmt_spaced_tl
+        % Questions principales numerotees:
+        % les convertir en vrais paragraphes pour que le hanging-indent
+        % s'applique aux retours automatiques de ligne.
+        \regex_replace_once:nnN
+          { \A \s* \c{textbf} \s* \{ ([0-9]+) \. \} \s* }
+          { \c{noindent}\c{StatementMainQLead}\{\1\} }
+          \l__layout_stmt_spaced_tl
+        \regex_replace_all:nnN
+          { \c{\\} \s* \[ ([^\]]*) \] \s* (\c{hspace\*}\{ [^\}]* \} \s*)? \c{textbf} \s* \{ ([0-9]+) \. \} \s* }
+          { \c{par}\c{vspace*}\{\1\}\c{noindent}\c{StatementMainQLead}\{\3\} }
+          \l__layout_stmt_spaced_tl
+        \regex_replace_all:nnN
+          { \c{\\} \s* (\c{hspace\*}\{ [^\}]* \} \s*)? \c{textbf} \s* \{ ([0-9]+) \. \} \s* }
+          { \c{par}\c{noindent}\c{StatementMainQLead}\{\2\} }
+          \l__layout_stmt_spaced_tl
+      }
+  }
+\cs_new:Npn \LayoutStatementSpacedContent
+  { \tl_use:N \l__layout_stmt_spaced_tl }
+\cs_new_protected:Npn \LayoutPrepareStatementSpacedContent #1
+  { \LayoutPrepareStatementSpacedContent:n {#1} }
+
+\cs_new_protected:Npn \LayoutSelectStatementProfile:nn #1#2
+  {
+    \LayoutStatementProgramProfilefalse
+    \renewcommand{\StmtTuneLoopsUsed}{\StmtProfileLoopsStandard}
+    \renewcommand{\StmtGapDivisorUsed}{\StmtProfileGapDivStandard}
+    \renewcommand{\StmtSlackTargetUsed}{\StmtProfileSlackStandard}
+    \renewcommand{\StmtFontGrowUsed}{\StmtProfileGrowStandard}
+    \renewcommand{\StmtFontShrinkUsed}{\StmtProfileShrinkStandard}
+    \renewcommand{\StmtGapMinUsed}{\StmtProfileGapMinStandard}
+    \renewcommand{\StmtGapMaxUsed}{\StmtProfileGapMaxStandard}
+    \regex_count:nnN { \c{textbf} \s* \{ [0-9]+ \. \} } {#1} \l__layout_stmt_qcount_int
+    \regex_count:nnN { \c{\\} } {#1} \l__layout_stmt_lines_int
+    \int_compare:nNnT { \l__layout_stmt_qcount_int } > { 5 }
+      {
+        \renewcommand{\StmtTuneLoopsUsed}{\StmtProfileLoopsDense}
+        \renewcommand{\StmtGapDivisorUsed}{\StmtProfileGapDivDense}
+        \renewcommand{\StmtSlackTargetUsed}{\StmtProfileSlackDense}
+        \renewcommand{\StmtFontGrowUsed}{\StmtProfileGrowDense}
+        \renewcommand{\StmtFontShrinkUsed}{\StmtProfileShrinkDense}
+        \renewcommand{\StmtGapMinUsed}{\StmtProfileGapMinDense}
+        \renewcommand{\StmtGapMaxUsed}{\StmtProfileGapMaxDense}
+      }
+    \int_compare:nNnT { \l__layout_stmt_lines_int } > { 18 }
+      {
+        \renewcommand{\StmtTuneLoopsUsed}{\StmtProfileLoopsDense}
+        \renewcommand{\StmtGapDivisorUsed}{\StmtProfileGapDivDense}
+        \renewcommand{\StmtSlackTargetUsed}{\StmtProfileSlackDense}
+        \renewcommand{\StmtFontGrowUsed}{\StmtProfileGrowDense}
+        \renewcommand{\StmtFontShrinkUsed}{\StmtProfileShrinkDense}
+        \renewcommand{\StmtGapMinUsed}{\StmtProfileGapMinDense}
+        \renewcommand{\StmtGapMaxUsed}{\StmtProfileGapMaxDense}
+      }
+    \tl_if_in:nnT {#1} { \begin{tabular} }
+      {
+        \renewcommand{\StmtTuneLoopsUsed}{\StmtProfileLoopsStructure}
+        \renewcommand{\StmtGapDivisorUsed}{\StmtProfileGapDivStructure}
+        \renewcommand{\StmtSlackTargetUsed}{\StmtProfileSlackStructure}
+        \renewcommand{\StmtFontGrowUsed}{\StmtProfileGrowStructure}
+        \renewcommand{\StmtFontShrinkUsed}{\StmtProfileShrinkStructure}
+        \renewcommand{\StmtGapMinUsed}{\StmtProfileGapMinStructure}
+        \renewcommand{\StmtGapMaxUsed}{\StmtProfileGapMaxStructure}
+      }
+    \tl_if_in:nnT {#1} { \includegraphics }
+      {
+        \renewcommand{\StmtTuneLoopsUsed}{\StmtProfileLoopsStructure}
+        \renewcommand{\StmtGapDivisorUsed}{\StmtProfileGapDivStructure}
+        \renewcommand{\StmtSlackTargetUsed}{\StmtProfileSlackStructure}
+        \renewcommand{\StmtFontGrowUsed}{\StmtProfileGrowStructure}
+        \renewcommand{\StmtFontShrinkUsed}{\StmtProfileShrinkStructure}
+        \renewcommand{\StmtGapMinUsed}{\StmtProfileGapMinStructure}
+        \renewcommand{\StmtGapMaxUsed}{\StmtProfileGapMaxStructure}
+      }
+    \tl_if_in:nnT {#1} { \begin{tcolorbox} }
+      {
+        \renewcommand{\StmtTuneLoopsUsed}{\StmtProfileLoopsStructure}
+        \renewcommand{\StmtGapDivisorUsed}{\StmtProfileGapDivStructure}
+        \renewcommand{\StmtSlackTargetUsed}{\StmtProfileSlackStructure}
+        \renewcommand{\StmtFontGrowUsed}{\StmtProfileGrowStructure}
+        \renewcommand{\StmtFontShrinkUsed}{\StmtProfileShrinkStructure}
+        \renewcommand{\StmtGapMinUsed}{\StmtProfileGapMinStructure}
+        \renewcommand{\StmtGapMaxUsed}{\StmtProfileGapMaxStructure}
+      }
+    \tl_if_in:nnT {#1} { \CardSplit }
+      {
+        \renewcommand{\StmtTuneLoopsUsed}{\StmtProfileLoopsStructure}
+        \renewcommand{\StmtGapDivisorUsed}{\StmtProfileGapDivStructure}
+        \renewcommand{\StmtSlackTargetUsed}{\StmtProfileSlackStructure}
+        \renewcommand{\StmtFontGrowUsed}{\StmtProfileGrowStructure}
+        \renewcommand{\StmtFontShrinkUsed}{\StmtProfileShrinkStructure}
+        \renewcommand{\StmtGapMinUsed}{\StmtProfileGapMinStructure}
+        \renewcommand{\StmtGapMaxUsed}{\StmtProfileGapMaxStructure}
+      }
+    % Detection robuste du profil programme (zpc),
+    % meme si l'argument contient des macros imbriquees.
+    \tl_set:Nx \l_tmpa_tl { \tl_to_str:n {#1} }
+    \tl_set:Nx \l_tmpb_tl { \str_lowercase:f { \l_tmpa_tl } }
+    \tl_if_in:VnT \l_tmpb_tl {programme de calcul}
+      { \LayoutActivateStatementProgramProfile }
+    \tl_if_in:VnT \l_tmpa_tl {ProgramCalcZone}
+      { \LayoutActivateStatementProgramProfile }
+    \tl_if_in:VnT \l_tmpa_tl {ProgramCalcBox}
+      { \LayoutActivateStatementProgramProfile }
+    \tl_if_in:VnT \l_tmpa_tl {ProgramCalcDualSet}
+      { \LayoutActivateStatementProgramProfile }
+    \tl_if_in:VnT \l_tmpa_tl {CardConsigneProgrammeBloc}
+      { \LayoutActivateStatementProgramProfile }
+  }
+\cs_new_protected:Npn \LayoutSelectCorrectionProfile:nn #1#2
+  {
+    \renewcommand{\CorrTuneLoopsUsed}{\CorrProfileLoopsStandard}
+    \renewcommand{\CorrGapDivisorUsed}{\CorrProfileGapDivStandard}
+    \renewcommand{\CorrSlackTargetUsed}{\CorrProfileSlackStandard}
+    \renewcommand{\CorrFontGrowUsed}{\CorrProfileGrowStandard}
+    \renewcommand{\CorrFontShrinkUsed}{\CorrProfileShrinkStandard}
+    \renewcommand{\CorrGapMinUsed}{\CorrProfileGapMinStandard}
+    \renewcommand{\CorrGapMaxUsed}{\CorrProfileGapMaxStandard}
+    \regex_count:nnN { \c{textbf} \s* \{ [0-9]+ \. \} } {#1} \l__layout_corr_qcount_int
+    \regex_count:nnN { \c{\\} } {#1} \l__layout_corr_lines_int
+    \int_compare:nNnT { \l__layout_corr_qcount_int } > { 5 }
+      {
+        \renewcommand{\CorrTuneLoopsUsed}{\CorrProfileLoopsDense}
+        \renewcommand{\CorrGapDivisorUsed}{\CorrProfileGapDivDense}
+        \renewcommand{\CorrSlackTargetUsed}{\CorrProfileSlackDense}
+        \renewcommand{\CorrFontGrowUsed}{\CorrProfileGrowDense}
+        \renewcommand{\CorrFontShrinkUsed}{\CorrProfileShrinkDense}
+        \renewcommand{\CorrGapMinUsed}{\CorrProfileGapMinDense}
+        \renewcommand{\CorrGapMaxUsed}{\CorrProfileGapMaxDense}
+      }
+    \int_compare:nNnT { \l__layout_corr_lines_int } > { 20 }
+      {
+        \renewcommand{\CorrTuneLoopsUsed}{\CorrProfileLoopsDense}
+        \renewcommand{\CorrGapDivisorUsed}{\CorrProfileGapDivDense}
+        \renewcommand{\CorrSlackTargetUsed}{\CorrProfileSlackDense}
+        \renewcommand{\CorrFontGrowUsed}{\CorrProfileGrowDense}
+        \renewcommand{\CorrFontShrinkUsed}{\CorrProfileShrinkDense}
+        \renewcommand{\CorrGapMinUsed}{\CorrProfileGapMinDense}
+        \renewcommand{\CorrGapMaxUsed}{\CorrProfileGapMaxDense}
+      }
+    \tl_if_in:nnT {#1} { \CardSplit }
+      {
+        \renewcommand{\CorrTuneLoopsUsed}{\CorrProfileLoopsStructure}
+        \renewcommand{\CorrGapDivisorUsed}{\CorrProfileGapDivStructure}
+        \renewcommand{\CorrSlackTargetUsed}{\CorrProfileSlackStructure}
+        \renewcommand{\CorrFontGrowUsed}{\CorrProfileGrowStructure}
+        \renewcommand{\CorrFontShrinkUsed}{\CorrProfileShrinkStructure}
+        \renewcommand{\CorrGapMinUsed}{\CorrProfileGapMinStructure}
+        \renewcommand{\CorrGapMaxUsed}{\CorrProfileGapMaxStructure}
+      }
+    \tl_if_in:nnT {#1} { \begin{tabular} }
+      {
+        \renewcommand{\CorrTuneLoopsUsed}{\CorrProfileLoopsStructure}
+        \renewcommand{\CorrGapDivisorUsed}{\CorrProfileGapDivStructure}
+        \renewcommand{\CorrSlackTargetUsed}{\CorrProfileSlackStructure}
+        \renewcommand{\CorrFontGrowUsed}{\CorrProfileGrowStructure}
+        \renewcommand{\CorrFontShrinkUsed}{\CorrProfileShrinkStructure}
+        \renewcommand{\CorrGapMinUsed}{\CorrProfileGapMinStructure}
+        \renewcommand{\CorrGapMaxUsed}{\CorrProfileGapMaxStructure}
+      }
+    \tl_if_in:nnT {#1} { \begin{tcolorbox} }
+      {
+        \renewcommand{\CorrTuneLoopsUsed}{\CorrProfileLoopsStructure}
+        \renewcommand{\CorrGapDivisorUsed}{\CorrProfileGapDivStructure}
+        \renewcommand{\CorrSlackTargetUsed}{\CorrProfileSlackStructure}
+        \renewcommand{\CorrFontGrowUsed}{\CorrProfileGrowStructure}
+        \renewcommand{\CorrFontShrinkUsed}{\CorrProfileShrinkStructure}
+        \renewcommand{\CorrGapMinUsed}{\CorrProfileGapMinStructure}
+        \renewcommand{\CorrGapMaxUsed}{\CorrProfileGapMaxStructure}
+      }
+  }
+\cs_new_protected:Npn \LayoutSelectStatementProfile #1#2
+  { \LayoutSelectStatementProfile:nn {#1}{#2} }
+\cs_new_protected:Npn \LayoutSelectCorrectionProfile #1#2
+  { \LayoutSelectCorrectionProfile:nn {#1}{#2} }
+
+\cs_new_protected:Npn \LayoutMaybeActivateProgramFromTitle:n #1
+  {
+    \layout_extract_from_card_title:nNN {#1} \l_tmpa_tl \l_tmpb_tl
+    \tl_if_eq:NnT \l_tmpa_tl {L.6}
+      { \LayoutActivateStatementProgramProfile }
+    \tl_if_eq:NnT \l_tmpa_tl {L.10}
+      {
+        \tl_if_eq:NnT \l_tmpb_tl {2} { \LayoutActivateStatementProgramProfile }
+        \tl_if_eq:NnT \l_tmpb_tl {3} { \LayoutActivateStatementProgramProfile }
+      }
+    \tl_if_eq:NnT \l_tmpa_tl {L.11}
+      {
+        \tl_if_eq:NnT \l_tmpb_tl {1} { \LayoutActivateStatementProgramProfile }
+      }
+    \tl_set:Nx \l_tmpa_tl { \tl_to_str:n {#1} }
+    \tl_set:Nx \l_tmpb_tl { \str_lowercase:f { \l_tmpa_tl } }
+    \tl_if_in:VnT \l_tmpb_tl {programme de calcul}
+      { \LayoutActivateStatementProgramProfile }
+  }
+\cs_new_protected:Npn \LayoutMaybeActivateProgramFromContent:n #1
+  {
+    % Version brute (sans expansion)
+    \tl_set:Nx \l_tmpa_tl { \tl_to_str:n {#1} }
+    \tl_set:Nx \l_tmpb_tl { \str_lowercase:f { \l_tmpa_tl } }
+    \tl_if_in:VnT \l_tmpa_tl {CardConsigneProgrammeBloc}
+      { \LayoutActivateStatementProgramProfile }
+    \tl_if_in:VnT \l_tmpa_tl {ProgramCalcZone}
+      { \LayoutActivateStatementProgramProfile }
+    \tl_if_in:VnT \l_tmpa_tl {ProgramCalcBox}
+      { \LayoutActivateStatementProgramProfile }
+    \tl_if_in:VnT \l_tmpa_tl {ProgramCalcDualSet}
+      { \LayoutActivateStatementProgramProfile }
+    \tl_if_in:VnT \l_tmpb_tl {programme de calcul}
+      { \LayoutActivateStatementProgramProfile }
+  }
+\ExplSyntaxOff
+
+\newcommand{\LayoutMaybeActivateProgramFromTitle}[1]{%
+  \csname LayoutMaybeActivateProgramFromTitle:n\endcsname{#1}%
+}
+\newcommand{\LayoutMaybeActivateProgramFromContent}[1]{%
+  \csname LayoutMaybeActivateProgramFromContent:n\endcsname{#1}%
+}
+
+% #1 titre / #2 voir / #3 contenu / #4 durée / #5 prérequis / #6 calc? (1 ou vide) / #7 couleur bordure
+\newcommand{\DrawStatementFooter}[3]{%
+  \def\zFivePrereqWidthUse{\ZFivePrereqWidth}%
+  \def\zFivePrereqCenterXShiftUse{\ZFivePrereqCenterXShift}%
+  \def\zFiveSlotWidthUse{\ZFiveSlotWidth}%
+  \def\zFiveSlotHeightUse{\ZFiveSlotHeight}%
+  \def\zFiveSlotGapUse{\ZFiveSlotGap}%
+  \def\zFiveTimeRightPadUse{\ZFiveTimeRightPad}%
+  \def\zFiveClockToTimeGapUse{\ZFiveClockToTimeGap}%
+  \def\zFiveClockCenterXShiftUse{\ZFiveClockCenterXShift}%
+  \def\zFivePrereqLabelScaleUse{1}%
+  \ifOneColLayout
+    \def\zFivePrereqWidthUse{\ZFivePrereqWidthOneCol}%
+    \def\zFivePrereqCenterXShiftUse{\ZFivePrereqCenterXShiftOneCol}%
+    \def\zFiveSlotWidthUse{\ZFiveSlotSizeOneCol}%
+    \def\zFiveSlotHeightUse{\ZFiveSlotSizeOneCol}%
+    \def\zFiveSlotGapUse{\ZFiveSlotGapOneCol}%
+    \def\zFiveTimeRightPadUse{\ZFiveTimeRightPadOneCol}%
+    \def\zFiveClockToTimeGapUse{\ZFiveClockToTimeGapOneCol}%
+    \def\zFiveClockCenterXShiftUse{\ZFiveClockCenterXShiftOneCol}%
+    \def\zFivePrereqLabelScaleUse{\ZFivePrereqLabelScaleOneCol}%
+  \fi
+
+  % z5 global (invisible): defini par rapport a la marge interieure m2.
+  \coordinate (zFiveSW) at ([xshift=\ZFiveInsetX,yshift=\ZFiveInsetY]interior.south west);
+  \coordinate (zFiveSE) at ([xshift=-\ZFiveInsetX,yshift=\ZFiveInsetY]interior.south east);
+
+  % Parse le champ prerequis (#2) en 5 cases max.
+  \LayoutPreparePrereq{#2}
+  \LayoutPrereqCountInt=\LayoutPrereqCountCapped\relax
+
+  % z5_prereq (droite) et z5_main (gauche)
+  \coordinate (zFivePrereqSE) at (zFiveSE);
+  \coordinate (zFivePrereqSW) at ([xshift=-\zFivePrereqWidthUse]zFiveSE);
+  \coordinate (zFiveMainSE) at ([xshift=-\ZFiveGapMainToPrereq]zFivePrereqSW);
+
+  % Chapitre (bas gauche de z5)
+  \node[
+    anchor=south west,
+    text=BlueTitle,
+    font=\normalsize,
+    inner sep=0pt,
+    outer sep=0pt
+  ] (zFiveChapter) at ([xshift=\ZFiveChapterX,yshift=\ZFiveChapterY]zFiveSW) {\ChapterName};
+
+  % Blocs temps + horloge + calculatrice ancrés au bord droit de z5_main
+  \ifblank{#1}{}{%
+    \coordinate (zFiveCenterXRef) at ($(zFiveSW)!0.5!(zFiveSE)$);
+    \coordinate (zFiveClockXRef) at ([xshift=\zFiveClockCenterXShiftUse]zFiveCenterXRef);
+    \coordinate (zFiveClockCenter) at ([yshift=\ZFiveIconCenterY]zFiveClockXRef);
+    \node[
+      anchor=south,
+      font=\bfseries\normalsize,
+      inner sep=0pt,
+      outer sep=0pt
+    ] (zFiveTimeLabel) at ([xshift=\ZFiveTimeToClockXShift,yshift=\ZFiveTimeBaselineY]zFiveClockXRef) {#1};
+    \node[
+      anchor=center,
+      inner sep=0pt,
+      outer sep=0pt
+    ] (zFiveClock) at (zFiveClockCenter) {\ClockIcon};
+    \ifblank{#3}{}{%
+      \coordinate (zFiveCalcMidX) at ($(zFiveChapter.east)!0.5!(zFiveTimeLabel.west)$);
+      \coordinate (zFiveCalcBase) at (zFiveCalcMidX |- zFiveMainSE);
+      \node[
+        anchor=south,
+        inner sep=0pt,
+        outer sep=0pt
+      ] at
+      ([yshift=\ZFiveCalcBottomY]zFiveCalcBase) {\CalcIcon};
+    }%
+  }%
+
+  % Si aucun prerequis, masquer tout le bloc prerequis.
+  % Sinon: afficher uniquement les cases utiles.
+  % Le bloc de cases est centre dans toute la sous-zone prerequis.
+  \ifnum\LayoutPrereqCountInt>0\relax
+    \setlength{\ZFiveSlotsPackWidth}{\zFiveSlotWidthUse}
+    \ifnum\LayoutPrereqCountInt=2\relax
+      \setlength{\ZFiveSlotsPackWidth}{\dimexpr\zFiveSlotWidthUse+\zFiveSlotGapUse+\zFiveSlotWidthUse\relax}
+    \fi
+    \ifnum\LayoutPrereqCountInt=3\relax
+      \setlength{\ZFiveSlotsPackWidth}{%
+        \dimexpr\zFiveSlotWidthUse+\zFiveSlotGapUse+\zFiveSlotWidthUse+\zFiveSlotGapUse+\zFiveSlotWidthUse\relax%
+      }
+    \fi
+    \ifnum\LayoutPrereqCountInt=4\relax
+      \setlength{\ZFiveSlotsPackWidth}{%
+        \dimexpr\zFiveSlotWidthUse+\zFiveSlotGapUse+\zFiveSlotWidthUse+\zFiveSlotGapUse+\zFiveSlotWidthUse+\zFiveSlotGapUse+\zFiveSlotWidthUse\relax%
+      }
+    \fi
+    \ifnum\LayoutPrereqCountInt=5\relax
+      \setlength{\ZFiveSlotsPackWidth}{%
+        \dimexpr\zFiveSlotWidthUse+\zFiveSlotGapUse+\zFiveSlotWidthUse+\zFiveSlotGapUse+\zFiveSlotWidthUse+\zFiveSlotGapUse+\zFiveSlotWidthUse+\zFiveSlotGapUse+\zFiveSlotWidthUse\relax%
+      }
+    \fi
+    \setlength{\ZFiveSlotsPackHalfWidth}{\dimexpr\ZFiveSlotsPackWidth/2\relax}
+    \coordinate (zFiveSlotsCenter) at
+      ([xshift=\zFivePrereqCenterXShiftUse,yshift=\ZFivePrereqBottomPad]$(zFivePrereqSW)!0.5!(zFivePrereqSE)$);
+    \coordinate (zFiveSlotsLeftBL) at ([xshift=-\ZFiveSlotsPackHalfWidth]zFiveSlotsCenter);
+    \coordinate (zFiveSlotsRightBR) at ([xshift=\ZFiveSlotsPackHalfWidth]zFiveSlotsCenter);
+    % Cadre violet de prerequis = pvio.
+    \coordinate (zFiveSlotsGroupBL) at
+      ([xshift=-\ZFivePrereqGroupPadX,yshift=-\ZFivePrereqGroupPadBottom]zFiveSlotsLeftBL);
+    \coordinate (zFiveSlotsGroupTL) at
+      ([xshift=-\ZFivePrereqGroupPadX,yshift=\dimexpr\zFiveSlotHeightUse+\ZFivePrereqGroupPadTop\relax]zFiveSlotsLeftBL);
+    \coordinate (zFiveSlotsGroupTR) at
+      ([xshift=\ZFivePrereqGroupPadX,yshift=\dimexpr\zFiveSlotHeightUse+\ZFivePrereqGroupPadTop\relax]zFiveSlotsRightBR);
+    \coordinate (pvioBL) at (zFiveSlotsGroupBL);
+    \coordinate (pvioTL) at (zFiveSlotsGroupTL);
+    \coordinate (pvioTR) at (zFiveSlotsGroupTR);
+    \coordinate (pvioBR) at ([xshift=\ZFivePrereqGroupPadX,yshift=-\ZFivePrereqGroupPadBottom]zFiveSlotsRightBR);
+
+    % Teinte douce a l'interieur du cadre prerequis pour faire ressortir la zone.
+    \path[
+      fill=\ZFivePrereqGroupFill,
+      rounded corners=\ZFivePrereqGroupCorner
+    ] (pvioBL) rectangle (pvioTR);
+
+    \ifnum\LayoutPrereqCountInt>0\relax
+      \coordinate (zFiveSlotOneBL) at (zFiveSlotsLeftBL);
+      \LayoutSetPrereqFrameColorFromItem{\LayoutPrereqItem{1}}
+      \draw[
+        rounded corners=1.0mm,
+        fill=white,
+        draw=\LayoutCurrentPrereqColor,
+        line width=\ZFiveSlotLineWidth
+      ] (zFiveSlotOneBL) rectangle ([xshift=\zFiveSlotWidthUse,yshift=\zFiveSlotHeightUse]zFiveSlotOneBL);
+      \LayoutSetPrereqTargetFromItem{\LayoutPrereqItem{1}}
+      \node[
+        anchor=south west,
+        inner sep=0pt,
+        outer sep=0pt
+      ] at (zFiveSlotOneBL)
+      {\hyperlink{\LayoutPrereqTarget}{\phantom{\rule{\zFiveSlotWidthUse}{\zFiveSlotHeightUse}}}};
+      \node[
+        anchor=center,
+        text=BlueTitle!82,
+        font=\bfseries\scriptsize,
+        align=center,
+        text width=\dimexpr\zFiveSlotWidthUse-1.0mm\relax,
+        inner sep=0pt,
+        outer sep=0pt
+      ] at ($(zFiveSlotOneBL)!0.5!([xshift=\zFiveSlotWidthUse,yshift=\zFiveSlotHeightUse]zFiveSlotOneBL)$)
+        {\LayoutPrereqDisplay{\LayoutPrereqItem{1}}};
+    \fi
+    \ifnum\LayoutPrereqCountInt>1\relax
+      \coordinate (zFiveSlotTwoBL) at ([xshift=\dimexpr\zFiveSlotWidthUse+\zFiveSlotGapUse\relax]zFiveSlotOneBL);
+      \LayoutSetPrereqFrameColorFromItem{\LayoutPrereqItem{2}}
+      \draw[
+        rounded corners=1.0mm,
+        fill=white,
+        draw=\LayoutCurrentPrereqColor,
+        line width=\ZFiveSlotLineWidth
+      ] (zFiveSlotTwoBL) rectangle ([xshift=\zFiveSlotWidthUse,yshift=\zFiveSlotHeightUse]zFiveSlotTwoBL);
+      \LayoutSetPrereqTargetFromItem{\LayoutPrereqItem{2}}
+      \node[
+        anchor=south west,
+        inner sep=0pt,
+        outer sep=0pt
+      ] at (zFiveSlotTwoBL)
+      {\hyperlink{\LayoutPrereqTarget}{\phantom{\rule{\zFiveSlotWidthUse}{\zFiveSlotHeightUse}}}};
+      \node[
+        anchor=center,
+        text=BlueTitle!82,
+        font=\bfseries\scriptsize,
+        align=center,
+        text width=\dimexpr\zFiveSlotWidthUse-1.0mm\relax,
+        inner sep=0pt,
+        outer sep=0pt
+      ] at ($(zFiveSlotTwoBL)!0.5!([xshift=\zFiveSlotWidthUse,yshift=\zFiveSlotHeightUse]zFiveSlotTwoBL)$)
+        {\LayoutPrereqDisplay{\LayoutPrereqItem{2}}};
+    \fi
+    \ifnum\LayoutPrereqCountInt>2\relax
+      \coordinate (zFiveSlotThreeBL) at ([xshift=\dimexpr\zFiveSlotWidthUse+\zFiveSlotGapUse\relax]zFiveSlotTwoBL);
+      \LayoutSetPrereqFrameColorFromItem{\LayoutPrereqItem{3}}
+      \draw[
+        rounded corners=1.0mm,
+        fill=white,
+        draw=\LayoutCurrentPrereqColor,
+        line width=\ZFiveSlotLineWidth
+      ] (zFiveSlotThreeBL) rectangle ([xshift=\zFiveSlotWidthUse,yshift=\zFiveSlotHeightUse]zFiveSlotThreeBL);
+      \LayoutSetPrereqTargetFromItem{\LayoutPrereqItem{3}}
+      \node[
+        anchor=south west,
+        inner sep=0pt,
+        outer sep=0pt
+      ] at (zFiveSlotThreeBL)
+      {\hyperlink{\LayoutPrereqTarget}{\phantom{\rule{\zFiveSlotWidthUse}{\zFiveSlotHeightUse}}}};
+      \node[
+        anchor=center,
+        text=BlueTitle!82,
+        font=\bfseries\scriptsize,
+        align=center,
+        text width=\dimexpr\zFiveSlotWidthUse-1.0mm\relax,
+        inner sep=0pt,
+        outer sep=0pt
+      ] at ($(zFiveSlotThreeBL)!0.5!([xshift=\zFiveSlotWidthUse,yshift=\zFiveSlotHeightUse]zFiveSlotThreeBL)$)
+        {\LayoutPrereqDisplay{\LayoutPrereqItem{3}}};
+    \fi
+    \ifnum\LayoutPrereqCountInt>3\relax
+      \coordinate (zFiveSlotFourBL) at ([xshift=\dimexpr\zFiveSlotWidthUse+\zFiveSlotGapUse\relax]zFiveSlotThreeBL);
+      \LayoutSetPrereqFrameColorFromItem{\LayoutPrereqItem{4}}
+      \draw[
+        rounded corners=1.0mm,
+        fill=white,
+        draw=\LayoutCurrentPrereqColor,
+        line width=\ZFiveSlotLineWidth
+      ] (zFiveSlotFourBL) rectangle ([xshift=\zFiveSlotWidthUse,yshift=\zFiveSlotHeightUse]zFiveSlotFourBL);
+      \LayoutSetPrereqTargetFromItem{\LayoutPrereqItem{4}}
+      \node[
+        anchor=south west,
+        inner sep=0pt,
+        outer sep=0pt
+      ] at (zFiveSlotFourBL)
+      {\hyperlink{\LayoutPrereqTarget}{\phantom{\rule{\zFiveSlotWidthUse}{\zFiveSlotHeightUse}}}};
+      \node[
+        anchor=center,
+        text=BlueTitle!82,
+        font=\bfseries\scriptsize,
+        align=center,
+        text width=\dimexpr\zFiveSlotWidthUse-1.0mm\relax,
+        inner sep=0pt,
+        outer sep=0pt
+      ] at ($(zFiveSlotFourBL)!0.5!([xshift=\zFiveSlotWidthUse,yshift=\zFiveSlotHeightUse]zFiveSlotFourBL)$)
+        {\LayoutPrereqDisplay{\LayoutPrereqItem{4}}};
+    \fi
+    \ifnum\LayoutPrereqCountInt>4\relax
+      \coordinate (zFiveSlotFiveBL) at ([xshift=\dimexpr\zFiveSlotWidthUse+\zFiveSlotGapUse\relax]zFiveSlotFourBL);
+      \LayoutSetPrereqFrameColorFromItem{\LayoutPrereqItem{5}}
+      \draw[
+        rounded corners=1.0mm,
+        fill=white,
+        draw=\LayoutCurrentPrereqColor,
+        line width=\ZFiveSlotLineWidth
+      ] (zFiveSlotFiveBL) rectangle ([xshift=\zFiveSlotWidthUse,yshift=\zFiveSlotHeightUse]zFiveSlotFiveBL);
+      \LayoutSetPrereqTargetFromItem{\LayoutPrereqItem{5}}
+      \node[
+        anchor=south west,
+        inner sep=0pt,
+        outer sep=0pt
+      ] at (zFiveSlotFiveBL)
+      {\hyperlink{\LayoutPrereqTarget}{\phantom{\rule{\zFiveSlotWidthUse}{\zFiveSlotHeightUse}}}};
+      \node[
+        anchor=center,
+        text=BlueTitle!82,
+        font=\bfseries\scriptsize,
+        align=center,
+        text width=\dimexpr\zFiveSlotWidthUse-1.0mm\relax,
+        inner sep=0pt,
+        outer sep=0pt
+      ] at ($(zFiveSlotFiveBL)!0.5!([xshift=\zFiveSlotWidthUse,yshift=\zFiveSlotHeightUse]zFiveSlotFiveBL)$)
+        {\LayoutPrereqDisplay{\LayoutPrereqItem{5}}};
+    \fi
+
+    % Contour arrondi autour de tout le pack de cadres.
+    \draw[
+      rounded corners=\ZFivePrereqGroupCorner,
+      draw=\ZFivePrereqGroupDraw,
+      line width=\ZFivePrereqGroupLineWidth
+    ] (pvioBL) rectangle (pvioTR);
+
+    % Image "Prerequis2" centree dynamiquement au-dessus du groupe de cadres.
+    % Cas impairs (1/3/5): on descend legerement plus pour un chevauchement visuel net.
+    \setlength{\ZFivePrereqLabelYShift}{\ZFivePrereqLabelGap}
+    \ifodd\LayoutPrereqCountInt
+      \addtolength{\ZFivePrereqLabelYShift}{\ZFivePrereqLabelOddExtraDrop}
+    \fi
+    \node[
+      anchor=south,
+      inner sep=0pt,
+      outer sep=0pt
+    ] at ([yshift=\ZFivePrereqLabelYShift]$(pvioTL)!0.5!(pvioTR)$) {\scalebox{\zFivePrereqLabelScaleUse}[1]{\PrereqLabelGraphic}};
+  \fi
+}
+
+\newcommand{\AutoDistributeCardContent}[1]{%
+  \par
+  \ifCorrectionSide
+    % Verso: on mesure d'abord le contenu.
+    % S'il est court, on l'aere (interligne + parskip) sans gros vide en tete.
+    % S'il est long, on garde un flux compact pour eviter les debordements.
+    \sbox{\CorrectionMeasureBox}{\begin{minipage}{\linewidth}#1\end{minipage}}%
+    \setlength{\CorrectionMeasureHeight}{\dimexpr\ht\CorrectionMeasureBox+\dp\CorrectionMeasureBox\relax}%
+    \setlength{\CorrectionSlackHeight}{\dimexpr\CorrContentDistributeHeight-\CorrectionMeasureHeight\relax}%
+    \LayoutPrepareCorrectionSpacedContent{#1}{\CorrectionSlackHeight}%
+    \ifdim\CorrectionMeasureHeight<\CorrContentDistributeMax
+      \noindent\begin{minipage}[t][\CorrContentDistributeHeight][s]{\linewidth}
+        \vspace*{\AutoTopContentMinGapCorr}%
+        \begingroup
+          \setlength{\parskip}{\LayoutCorrectionParSkipUsed}%
+          \linespread{\LayoutCorrectionLineSpreadUsed}\selectfont
+          \LayoutCorrectionSpacedContent\par
+        \endgroup
+        \vspace*{\fill}%
+        \vspace*{\AutoBottomContentMinGapCorr}%
+      \end{minipage}%
+    \else\ifdim\CorrectionMeasureHeight<\CorrContentSemiMax
+      % Cas moyen: on garde une respiration nette sans forcer un centrage complet.
+      \vspace*{\AutoTopContentMinGapCorr}%
+      \begingroup
+        \setlength{\parskip}{\LayoutCorrectionParSkipUsed}%
+        \linespread{\LayoutCorrectionLineSpreadUsed}\selectfont
+        \LayoutCorrectionSpacedContent\par
+      \endgroup
+      \vspace*{\AutoBottomContentMinGapCorr}%
+    \else
+      % Cas dense: flux compact pour ne pas sortir de la carte.
+      \LayoutCorrectionSpacedContent\par
+    \fi\fi
+  \else
+    \LayoutPrepareStatementSpacedContent{#1}%
+    \ifLayoutStatementProgramProfile
+      % Profil programme: le moteur epc1/epc2/epc3/e5/e6 pilote deja
+      % l'aeration verticale, on evite les fills elastiques.
+      \vspace*{\StatementTopPadUsed}%
+      \LayoutStatementSpacedContent\par
+      \vspace*{\StatementBottomPadUsed}%
+    \else
+      % Recto standard: 2 zones elastiques (haut/bas) reparties a parts egales.
+      \vspace*{\AutoTopContentMinGap}%
+      \vspace*{\fill}%
+      \LayoutStatementSpacedContent\par
+      \vspace*{\fill}%
+      \vspace*{\AutoBottomContentMinGap}%
+    \fi
+  \fi
+}
+
+% Boucle d'ajustement vertical (corriges):
+% mesure la hauteur du contenu puis redistribue le vide de z0 vers e1/e2/e3/e5,
+% avec e4 legerement inferieur a e1.
+\newcommand{\TuneCorrectionSpacing}[1]{%
+  \setlength{\CorrDynamicZoneGap}{\ZoneGap}%
+  \setlength{\CorrDynamicFontSize}{\CardBodyCorrectionFontSizePt pt}%
+  \setlength{\CorrDynamicBaseline}{\CardBodyCorrectionBaselinePt pt}%
+  \setlength{\CorrFontMax}{\dimexpr\CardBodyCorrectionFontSizePt pt+\CorrFontGrowUsed pt\relax}%
+  \setlength{\CorrFontMin}{\dimexpr\CardBodyCorrectionFontSizePt pt-\CorrFontShrinkUsed pt\relax}%
+  \setlength{\CorrBaselineMax}{\dimexpr\CardBodyCorrectionBaselinePt pt+\CorrFontGrowUsed pt\relax}%
+  \setlength{\CorrBaselineMin}{\dimexpr\CardBodyCorrectionBaselinePt pt-\CorrFontShrinkUsed pt\relax}%
+  \setlength{\CorrDynamicParSkip}{\CardBodyParSkipCorrection}%
+  \setlength{\CorrectionTuneTargetSlack}{\CorrSlackTargetUsed}%
+  \CorrTuneIter=0\relax
+  \loop\ifnum\CorrTuneIter<\numexpr\CorrTuneLoopsUsed\relax
+    \setlength{\CorrDynamicEFive}{\CorrDynamicZoneGap}%
+    \setlength{\CorrDynamicEFour}{\dimexpr\CorrDynamicZoneGap/2\relax}%
+    \renewcommand{\CardBodyFontCorrectionUsed}{%
+      \fontsize{\the\CorrDynamicFontSize}{\the\CorrDynamicBaseline}\selectfont%
+    }%
+    \renewcommand{\LayoutCorrectionParSkipUsed}{\the\CorrDynamicParSkip}%
+    \renewcommand{\LayoutCorrectionLineSpreadUsed}{\CardBodyLineSpreadCorrection}%
+    \renewcommand{\CorrEFiveUsed}{\CorrDynamicEFive}%
+    \renewcommand{\CorrEFourUsed}{\CorrDynamicEFour}%
+    \LayoutPrepareCorrectionSpacedContent{#1}{0pt}%
+    \sbox{\CorrectionMeasureBox}{%
+      \begin{minipage}{\linewidth}%
+        \begingroup
+          \CardBodyFontCorrectionUsed
+          \setlength{\parskip}{\LayoutCorrectionParSkipUsed}%
+          \linespread{\LayoutCorrectionLineSpreadUsed}\selectfont
+          \LayoutCorrectionSpacedContent\par
+        \endgroup
+      \end{minipage}%
+    }%
+    \setlength{\CorrectionMeasureHeight}{\dimexpr\ht\CorrectionMeasureBox+\dp\CorrectionMeasureBox\relax}%
+    \setlength{\CorrectionSlackHeight}{\dimexpr\CorrContentDistributeHeight-\CorrectionMeasureHeight\relax}%
+    \setlength{\CorrDynamicZoneGap}{\dimexpr\CorrDynamicZoneGap+\CorrectionSlackHeight/\CorrGapDivisorUsed\relax}%
+    \ifdim\CorrectionSlackHeight>\CorrectionTuneTargetSlack
+      \setlength{\CorrDynamicFontSize}{\dimexpr\CorrDynamicFontSize+\BodyTuneStepPt pt\relax}%
+      \setlength{\CorrDynamicBaseline}{\dimexpr\CorrDynamicBaseline+\BodyTuneStepPt pt\relax}%
+      \setlength{\CorrDynamicParSkip}{\dimexpr\CorrDynamicParSkip+0.04mm\relax}%
+    \else\ifdim\CorrectionSlackHeight<-\CorrectionTuneTargetSlack
+      \setlength{\CorrDynamicFontSize}{\dimexpr\CorrDynamicFontSize-\BodyTuneStepPt pt\relax}%
+      \setlength{\CorrDynamicBaseline}{\dimexpr\CorrDynamicBaseline-\BodyTuneStepPt pt\relax}%
+      \setlength{\CorrDynamicParSkip}{\dimexpr\CorrDynamicParSkip-0.04mm\relax}%
+    \fi\fi
+    \ifdim\CorrDynamicFontSize>\CorrFontMax
+      \setlength{\CorrDynamicFontSize}{\CorrFontMax}%
+    \fi
+    \ifdim\CorrDynamicFontSize<\CorrFontMin
+      \setlength{\CorrDynamicFontSize}{\CorrFontMin}%
+    \fi
+    \ifdim\CorrDynamicBaseline>\CorrBaselineMax
+      \setlength{\CorrDynamicBaseline}{\CorrBaselineMax}%
+    \fi
+    \ifdim\CorrDynamicBaseline<\CorrBaselineMin
+      \setlength{\CorrDynamicBaseline}{\CorrBaselineMin}%
+    \fi
+    \ifdim\CorrDynamicParSkip<0.18mm
+      \setlength{\CorrDynamicParSkip}{0.18mm}%
+    \fi
+    \ifdim\CorrDynamicParSkip>0.90mm
+      \setlength{\CorrDynamicParSkip}{0.90mm}%
+    \fi
+    \ifdim\CorrDynamicZoneGap<\CorrGapMinUsed
+      \setlength{\CorrDynamicZoneGap}{\CorrGapMinUsed}%
+    \fi
+    \ifdim\CorrDynamicZoneGap>\CorrGapMaxUsed
+      \setlength{\CorrDynamicZoneGap}{\CorrGapMaxUsed}%
+    \fi
+    \advance\CorrTuneIter by 1\relax
+  \repeat
+  % Boucle de securite/convergence:
+  % 1) si depassement: on reduit d'abord la police d'un pas,
+  % 2) on remesure, puis on ajuste les espacements,
+  % 3) on reboucle jusqu'a convergence.
+  \CorrTuneIter=0\relax
+  \loop\ifnum\CorrTuneIter<25
+    \setlength{\CorrDynamicEFive}{\CorrDynamicZoneGap}%
+    \setlength{\CorrDynamicEFour}{\dimexpr\CorrDynamicZoneGap/2\relax}%
+    \renewcommand{\CardBodyFontCorrectionUsed}{%
+      \fontsize{\the\CorrDynamicFontSize}{\the\CorrDynamicBaseline}\selectfont%
+    }%
+    \renewcommand{\LayoutCorrectionParSkipUsed}{\the\CorrDynamicParSkip}%
+    \renewcommand{\LayoutCorrectionLineSpreadUsed}{\CardBodyLineSpreadCorrection}%
+    \renewcommand{\CorrEFiveUsed}{\CorrDynamicEFive}%
+    \renewcommand{\CorrEFourUsed}{\CorrDynamicEFour}%
+    \LayoutPrepareCorrectionSpacedContent{#1}{0pt}%
+    \sbox{\CorrectionMeasureBox}{%
+      \begin{minipage}{\linewidth}%
+        \begingroup
+          \CardBodyFontCorrectionUsed
+          \setlength{\parskip}{\LayoutCorrectionParSkipUsed}%
+          \linespread{\LayoutCorrectionLineSpreadUsed}\selectfont
+          \LayoutCorrectionSpacedContent\par
+        \endgroup
+      \end{minipage}%
+    }%
+    \setlength{\CorrectionMeasureHeight}{\dimexpr\ht\CorrectionMeasureBox+\dp\CorrectionMeasureBox\relax}%
+    \setlength{\CorrectionSlackHeight}{\dimexpr\CorrContentDistributeHeight-\CorrectionMeasureHeight\relax}%
+    \ifdim\CorrectionMeasureHeight>\CorrContentDistributeHeight
+      % Priorite 1: reduire la police d'un cran.
+      \ifdim\CorrDynamicFontSize>\CorrFontMin
+        \setlength{\CorrDynamicFontSize}{\dimexpr\CorrDynamicFontSize-\BodyTuneStepPt pt\relax}%
+        \setlength{\CorrDynamicBaseline}{\dimexpr\CorrDynamicBaseline-\BodyTuneStepPt pt\relax}%
+        \ifdim\CorrDynamicFontSize<\CorrFontMin
+          \setlength{\CorrDynamicFontSize}{\CorrFontMin}%
+        \fi
+        \ifdim\CorrDynamicBaseline<\CorrBaselineMin
+          \setlength{\CorrDynamicBaseline}{\CorrBaselineMin}%
+        \fi
+      \else
+        % Priorite 2: si la police est deja au mini, reduire les espaces.
+        \setlength{\CorrDynamicZoneGap}{\dimexpr\CorrDynamicZoneGap-\EmergencyGapShrinkStep\relax}%
+        \ifdim\CorrDynamicZoneGap<\CorrGapMinUsed
+          \setlength{\CorrDynamicZoneGap}{\CorrGapMinUsed}%
+        \fi
+      \fi
+    \else
+      % Pas de depassement: on redistribue le vide e6/slack vers les espaces.
+      \ifdim\CorrectionSlackHeight>\CorrectionTuneTargetSlack
+        \setlength{\CorrDynamicZoneGap}{\dimexpr\CorrDynamicZoneGap+\CorrectionSlackHeight/\CorrGapDivisorUsed\relax}%
+        \ifdim\CorrDynamicZoneGap>\CorrGapMaxUsed
+          \setlength{\CorrDynamicZoneGap}{\CorrGapMaxUsed}%
+        \fi
+      \else\ifdim\CorrectionSlackHeight<-\CorrectionTuneTargetSlack
+        \setlength{\CorrDynamicZoneGap}{\dimexpr\CorrDynamicZoneGap-\EmergencyGapShrinkStep\relax}%
+        \ifdim\CorrDynamicZoneGap<\CorrGapMinUsed
+          \setlength{\CorrDynamicZoneGap}{\CorrGapMinUsed}%
+        \fi
+      \else
+        \CorrTuneIter=25\relax
+      \fi\fi
+    \fi
+    \advance\CorrTuneIter by 1\relax
+  \repeat
+  \setlength{\CorrDynamicEFive}{\CorrDynamicZoneGap}%
+  \setlength{\CorrDynamicEFour}{\dimexpr\CorrDynamicZoneGap/2\relax}%
+  \renewcommand{\CardBodyFontCorrectionUsed}{%
+    \fontsize{\the\CorrDynamicFontSize}{\the\CorrDynamicBaseline}\selectfont%
+  }%
+  \renewcommand{\LayoutCorrectionParSkipUsed}{\the\CorrDynamicParSkip}%
+  \renewcommand{\LayoutCorrectionLineSpreadUsed}{\CardBodyLineSpreadCorrection}%
+  \renewcommand{\CorrEFiveUsed}{\CorrDynamicEFive}%
+  \renewcommand{\CorrEFourUsed}{\CorrDynamicEFour}%
+}
+
+% Repartition des espaces pour les enonces.
+% Cas general: e2=e3=e5=e6 (pilotage historique via \StmtDynamicZoneGap).
+% Cas avec programme: epc1/epc2/epc3/e5 sont augmentes, e6 est limite
+% pour eviter un grand vide final juste au-dessus de z5.
+\newcommand{\ApplyStatementDynamicSpacing}[1]{%
+  % Defaut (hors programme)
+  \renewcommand{\StatementETwoUsed}{\the\StmtDynamicZoneGap}%
+  \renewcommand{\StatementEThreeUsed}{\the\StmtDynamicZoneGap}%
+  \renewcommand{\StatementEFiveUsed}{\the\StmtDynamicZoneGap}%
+  \setlength{\StmtDynamicESix}{\CardInnerMarginMTwo}%
+  \renewcommand{\StatementESixUsed}{\the\StmtDynamicESix}%
+  \renewcommand{\ProgramEpcOneUsed}{\ProgramEpcOne}%
+  \renewcommand{\ProgramEpcTwoUsed}{\StatementETwoUsed}%
+  \renewcommand{\ProgramEpcThreeUsed}{\StatementEThreeUsed}%
+  % Profil zpc (active par \LayoutSelectStatementProfile:nn).
+  \ifLayoutStatementProgramProfile
+    \setlength{\StmtProgramEpcOneGap}{\dimexpr\StmtProgramEpcOneFactor\StmtDynamicZoneGap\relax}%
+    \setlength{\StmtProgramEpcTwoGap}{\dimexpr\StmtProgramEpcTwoFactor\StmtDynamicZoneGap\relax}%
+    \setlength{\StmtProgramEpcThreeGap}{\dimexpr\StmtProgramEpcThreeFactor\StmtDynamicZoneGap\relax}%
+    \setlength{\StmtProgramEFiveGap}{\dimexpr\StmtProgramEFiveFactor\StmtDynamicZoneGap\relax}%
+    \setlength{\StmtDynamicESix}{\dimexpr\StmtProgramESixFactor\StmtDynamicZoneGap\relax}%
+    \ifdim\StmtProgramEpcOneGap<\StmtProgramEpcMin
+      \setlength{\StmtProgramEpcOneGap}{\StmtProgramEpcMin}%
+    \fi
+    \ifdim\StmtProgramEpcTwoGap<\StmtProgramEpcMin
+      \setlength{\StmtProgramEpcTwoGap}{\StmtProgramEpcMin}%
+    \fi
+    \ifdim\StmtProgramEpcThreeGap<\StmtProgramEpcMin
+      \setlength{\StmtProgramEpcThreeGap}{\StmtProgramEpcMin}%
+    \fi
+    \ifdim\StmtProgramEFiveGap<\StmtProgramEpcMin
+      \setlength{\StmtProgramEFiveGap}{\StmtProgramEpcMin}%
+    \fi
+    \ifdim\StmtDynamicESix<\StmtProgramESixMin
+      \setlength{\StmtDynamicESix}{\StmtProgramESixMin}%
+    \fi
+    \ifdim\StmtDynamicESix>\StmtProgramESixMax
+      \setlength{\StmtDynamicESix}{\StmtProgramESixMax}%
+    \fi
+    \renewcommand{\StatementETwoUsed}{\the\StmtProgramEpcTwoGap}%
+    \renewcommand{\StatementEThreeUsed}{\the\StmtProgramEpcThreeGap}%
+    \renewcommand{\StatementEFiveUsed}{\the\StmtProgramEFiveGap}%
+    \renewcommand{\StatementESixUsed}{\the\StmtDynamicESix}%
+    \renewcommand{\ProgramEpcOneUsed}{\the\StmtProgramEpcOneGap}%
+    \renewcommand{\ProgramEpcTwoUsed}{\the\StmtProgramEpcTwoGap}%
+    \renewcommand{\ProgramEpcThreeUsed}{\the\StmtProgramEpcThreeGap}%
+  \fi
+}
+
+\newcommand{\LayoutSetStatementHeaderReserve}[1]{%
+  \setlength{\StatementHeaderReserve}{%
+    \dimexpr\StatementTopPadUsed+\StatementBottomPadUsed+\StatementEOneUsed\relax%
+  }%
+  \ifblank{#1}{}{%
+    \setlength{\StatementHeaderReserve}{%
+      \dimexpr\StatementHeaderReserve+\VoirLineReserve+\StatementETwoUsed\relax%
+    }%
+  }%
+}
+
+% Reequilibrage specifique des cartes "programme de calcul".
+% Methode en 2 passes:
+% 1) Mesure avec espaces minimaux pour connaitre l'espace dispo max (e6_max).
+% 2) Redistribution + boucle while vers e6_target (marge de securite avant z5).
+\newcommand{\RebalanceStatementProgramGaps}[3]{%
+  \setlength{\StmtProgramGapFloor}{0pt}%
+  \setlength{\StmtProgramSlackTolerance}{0.02pt}%
+  \setlength{\StmtProgramStep}{0.1pt}%
+  \ifblank{#3}{%
+    \setlength{\StmtDynamicESix}{\StmtProgramESixTargetNoPrereq}%
+  }{%
+    \setlength{\StmtDynamicESix}{\StmtProgramESixTargetWithPrereq}%
+  }%
+  \renewcommand{\StatementESixUsed}{\the\StmtDynamicESix}%
+  \setlength{\StmtProgramUnifiedGap}{\StmtProgramGapFloor}%
+  \setlength{\StatementFitLimit}{\tcbtextheight}%
+  \setlength{\StmtProgramBestAbsSlack}{10000pt}%
+  \setlength{\StmtProgramBestGap}{\StmtProgramUnifiedGap}%
+  \setlength{\StmtProgramBestFont}{\StmtDynamicFontSize}%
+  \setlength{\StmtProgramBestBaseline}{\StmtDynamicBaseline}%
+  \StmtProgramTuneIter=0\relax
+  \StmtProgramContinuetrue
+  % PASS 1 : tous les espaces a 0 pour mesurer e6raw_max disponible.
+  \renewcommand{\StatementEOneUsed}{0pt}%
+  \renewcommand{\StatementETwoUsed}{\the\StmtProgramUnifiedGap}%
+  \renewcommand{\StatementEThreeUsed}{\the\StmtProgramUnifiedGap}%
+  \setlength{\StmtProgramEFiveGap}{\StmtProgramGapFloor}%
+  \renewcommand{\StatementEFiveUsed}{\the\StmtProgramEFiveGap}%
+  \setlength{\StmtProgramEpcOneGap}{0pt}%
+  \renewcommand{\ProgramEpcOneUsed}{\the\StmtProgramEpcOneGap}%
+  \renewcommand{\ProgramEpcTwoUsed}{\the\StmtProgramUnifiedGap}%
+  \renewcommand{\ProgramEpcThreeUsed}{\the\StmtProgramUnifiedGap}%
+  \setlength{\StmtDynamicParSkip}{\dimexpr\StmtDynamicZoneGap/3\relax}%
+  \ifdim\StmtDynamicParSkip<0.18mm
+    \setlength{\StmtDynamicParSkip}{0.18mm}%
+  \fi
+  \ifdim\StmtDynamicParSkip>0.75mm
+    \setlength{\StmtDynamicParSkip}{0.75mm}%
+  \fi
+  \renewcommand{\CardBodyFontStatementUsed}{%
+    \fontsize{\the\StmtDynamicFontSize}{\the\StmtDynamicBaseline}\selectfont%
+  }%
+  \renewcommand{\LayoutStatementParSkipUsed}{\the\StmtDynamicParSkip}%
+  \renewcommand{\LayoutStatementLineSpreadUsed}{\CardBodyLineSpreadStatement}%
+  \LayoutPrepareStatementSpacedContent{#1}%
+  \sbox{\StatementMeasureBox}{%
+    \begin{minipage}{\linewidth}%
+      \begingroup
+        \CardBodyFontStatementUsed
+        \setlength{\parskip}{\LayoutStatementParSkipUsed}%
+        \linespread{\LayoutStatementLineSpreadUsed}\selectfont
+        \LayoutStatementSpacedContent\par
+      \endgroup
+    \end{minipage}%
+  }%
+  \setlength{\StatementMeasureHeight}{\dimexpr\ht\StatementMeasureBox+\dp\StatementMeasureBox\relax}%
+  \LayoutSetStatementHeaderReserve{#2}%
+  \ifblank{#3}{%
+    \setlength{\StatementFooterBaseReserve}{\CardFooterReserveZFiveNoPrereq}%
+  }{%
+    \setlength{\StatementFooterBaseReserve}{\CardFooterReserveZFiveWithPrereq}%
+  }%
+  \setlength{\StatementFooterBaseReserve}{\dimexpr\StatementFooterBaseReserve-\ProgramFooterReserveTighten\relax}%
+  \ifdim\StatementFooterBaseReserve<\CardFooterReserveZFiveNoPrereq
+    \setlength{\StatementFooterBaseReserve}{\CardFooterReserveZFiveNoPrereq}%
+  \fi
+  \setlength{\StatementESixMeasured}{\dimexpr\tcbtextheight-(\StatementMeasureHeight+\StatementHeaderReserve+\StatementFooterBaseReserve)\relax}%
+  \setlength{\StatementVisibleGapMeasured}{\dimexpr\StatementESixMeasured+\StatementBottomPadUsed\relax}%
+  \setlength{\StmtProgramSlack}{\dimexpr\StatementVisibleGapMeasured-\StmtDynamicESix\relax}%
+  \ifdim\StmtProgramSlack>0pt
+    \setlength{\StmtProgramUnifiedGap}{\dimexpr\StmtProgramGapFloor+\StmtProgramSlack/4\relax}%
+    \ifdim\StmtProgramUnifiedGap<\StmtProgramGapFloor
+      \setlength{\StmtProgramUnifiedGap}{\StmtProgramGapFloor}%
+    \fi
+    \ifdim\StmtProgramUnifiedGap>\StmtProgramUnifiedGapMax
+      \setlength{\StmtProgramUnifiedGap}{\StmtProgramUnifiedGapMax}%
+    \fi
+  \fi
+
+  % PASS 2 : boucle while vers e6_target.
+  \loop
+    \ifblank{#2}{%
+      \renewcommand{\StatementEOneUsed}{\the\StmtProgramUnifiedGap}%
+      \ifdim\StatementEOneUsed<\StatementEOneMinNoZTwo
+        \renewcommand{\StatementEOneUsed}{\StatementEOneMinNoZTwo}%
+      \fi
+    }{%
+      \renewcommand{\StatementEOneUsed}{\StatementFixedEOne}%
+    }%
+    \renewcommand{\StatementETwoUsed}{\the\StmtProgramUnifiedGap}%
+    \renewcommand{\StatementEThreeUsed}{\the\StmtProgramUnifiedGap}%
+    \setlength{\StmtProgramEFiveGap}{\dimexpr\StmtProgramUnifiedGap/3\relax}%
+    \ifdim\StmtProgramEFiveGap<\StmtProgramGapFloor
+      \setlength{\StmtProgramEFiveGap}{\StmtProgramGapFloor}%
+    \fi
+    \renewcommand{\StatementEFiveUsed}{\the\StmtProgramEFiveGap}%
+    \setlength{\StmtProgramEpcOneGap}{\StmtProgramUnifiedGap}%
+    \ifdim\StmtProgramEpcOneGap<2.0mm
+      \setlength{\StmtProgramEpcOneGap}{2.0mm}%
+    \fi
+    \renewcommand{\ProgramEpcOneUsed}{\the\StmtProgramEpcOneGap}%
+    \renewcommand{\ProgramEpcTwoUsed}{\the\StmtProgramUnifiedGap}%
+    \renewcommand{\ProgramEpcThreeUsed}{\the\StmtProgramUnifiedGap}%
+    \renewcommand{\StatementESixUsed}{\the\StmtDynamicESix}%
+
+    \setlength{\StmtDynamicParSkip}{\dimexpr\StmtDynamicZoneGap/3\relax}%
+    \ifdim\StmtDynamicParSkip<0.18mm
+      \setlength{\StmtDynamicParSkip}{0.18mm}%
+    \fi
+    \ifdim\StmtDynamicParSkip>0.75mm
+      \setlength{\StmtDynamicParSkip}{0.75mm}%
+    \fi
+    \renewcommand{\CardBodyFontStatementUsed}{%
+      \fontsize{\the\StmtDynamicFontSize}{\the\StmtDynamicBaseline}\selectfont%
+    }%
+    \renewcommand{\LayoutStatementParSkipUsed}{\the\StmtDynamicParSkip}%
+    \renewcommand{\LayoutStatementLineSpreadUsed}{\CardBodyLineSpreadStatement}%
+    \LayoutPrepareStatementSpacedContent{#1}%
+    \sbox{\StatementMeasureBox}{%
+      \begin{minipage}{\linewidth}%
+        \begingroup
+          \CardBodyFontStatementUsed
+          \setlength{\parskip}{\LayoutStatementParSkipUsed}%
+          \linespread{\LayoutStatementLineSpreadUsed}\selectfont
+          \LayoutStatementSpacedContent\par
+        \endgroup
+      \end{minipage}%
+    }%
+    \setlength{\StatementMeasureHeight}{\dimexpr\ht\StatementMeasureBox+\dp\StatementMeasureBox\relax}%
+    \LayoutSetStatementHeaderReserve{#2}%
+    \ifblank{#3}{%
+      \setlength{\StatementFooterBaseReserve}{\CardFooterReserveZFiveNoPrereq}%
+    }{%
+      \setlength{\StatementFooterBaseReserve}{\CardFooterReserveZFiveWithPrereq}%
+    }%
+    \ifLayoutStatementProgramProfile
+      \setlength{\StatementFooterBaseReserve}{\dimexpr\StatementFooterBaseReserve-\ProgramFooterReserveTighten\relax}%
+      \ifdim\StatementFooterBaseReserve<\CardFooterReserveZFiveNoPrereq
+        \setlength{\StatementFooterBaseReserve}{\CardFooterReserveZFiveNoPrereq}%
+      \fi
+    \fi
+    \setlength{\StatementFooterReserve}{\dimexpr\StatementFooterBaseReserve+\StatementESixUsed\relax}%
+    \setlength{\StatementFitLimit}{\tcbtextheight}%
+    \setlength{\StatementESixMeasured}{\dimexpr\StatementFitLimit-(\StatementMeasureHeight+\StatementHeaderReserve+\StatementFooterBaseReserve)\relax}%
+    \setlength{\StatementVisibleGapMeasured}{\dimexpr\StatementESixMeasured+\StatementBottomPadUsed\relax}%
+    \setlength{\StmtProgramSlack}{\dimexpr\StatementVisibleGapMeasured-\StmtDynamicESix\relax}%
+    \setlength{\StatementSlackHeight}{\StmtProgramSlack}%
+    \ifdim\StatementSlackHeight<0pt
+      \setlength{\StatementSlackHeight}{-\StatementSlackHeight}%
+    \fi
+    \ifdim\StatementSlackHeight<\StmtProgramBestAbsSlack
+      \setlength{\StmtProgramBestAbsSlack}{\StatementSlackHeight}%
+      \setlength{\StmtProgramBestGap}{\StmtProgramUnifiedGap}%
+      \setlength{\StmtProgramBestFont}{\StmtDynamicFontSize}%
+      \setlength{\StmtProgramBestBaseline}{\StmtDynamicBaseline}%
+    \fi
+    \ifdim\StmtProgramSlack<\StmtProgramSlackTolerance
+      \ifdim\StmtProgramSlack>-\StmtProgramSlackTolerance
+        \StmtProgramContinuefalse
+      \fi
+    \fi
+
+    \ifStmtProgramContinue
+      \ifdim\StmtProgramSlack>\StmtProgramSlackTolerance
+        % e6 > cible: on ouvre d'abord les espaces, puis la police.
+        \ifdim\StmtProgramUnifiedGap<\StmtProgramUnifiedGapMax
+          \setlength{\StmtProgramUnifiedGap}{\dimexpr\StmtProgramUnifiedGap+\StmtProgramSlack/4\relax}%
+          \ifdim\StmtProgramUnifiedGap>\StmtProgramUnifiedGapMax
+            \setlength{\StmtProgramUnifiedGap}{\StmtProgramUnifiedGapMax}%
+          \fi
+        \else
+          \ifdim\StmtDynamicFontSize<\StmtFontMax
+            \setlength{\StmtDynamicFontSize}{\dimexpr\StmtDynamicFontSize+\StmtProgramStep\relax}%
+            \setlength{\StmtDynamicBaseline}{\dimexpr\StmtDynamicBaseline+\StmtProgramStep\relax}%
+            \ifdim\StmtDynamicFontSize>\StmtFontMax
+              \setlength{\StmtDynamicFontSize}{\StmtFontMax}%
+            \fi
+            \ifdim\StmtDynamicBaseline>\StmtBaselineMax
+              \setlength{\StmtDynamicBaseline}{\StmtBaselineMax}%
+            \fi
+          \else
+            \StmtProgramContinuefalse
+          \fi
+        \fi
+      \else
+        % e6 < cible: on compresse d'abord les espaces, puis la police.
+        \ifdim\StmtProgramSlack<-\StmtProgramSlackTolerance
+          \ifdim\StmtProgramUnifiedGap>\StmtProgramGapFloor
+            \setlength{\StmtProgramUnifiedGap}{\dimexpr\StmtProgramUnifiedGap+\StmtProgramSlack/4\relax}%
+            \ifdim\StmtProgramUnifiedGap<\StmtProgramGapFloor
+              \setlength{\StmtProgramUnifiedGap}{\StmtProgramGapFloor}%
+            \fi
+          \else
+            \ifdim\StmtDynamicFontSize>\StmtFontMin
+              \setlength{\StmtDynamicFontSize}{\dimexpr\StmtDynamicFontSize-\StmtProgramStep\relax}%
+              \setlength{\StmtDynamicBaseline}{\dimexpr\StmtDynamicBaseline-\StmtProgramStep\relax}%
+              \ifdim\StmtDynamicFontSize<\StmtFontMin
+                \setlength{\StmtDynamicFontSize}{\StmtFontMin}%
+              \fi
+              \ifdim\StmtDynamicBaseline<\StmtBaselineMin
+                \setlength{\StmtDynamicBaseline}{\StmtBaselineMin}%
+              \fi
+            \else
+              % Plus aucune marge de manoeuvre.
+              \StmtProgramContinuefalse
+            \fi
+          \fi
+        \else
+          \StmtProgramContinuefalse
+        \fi
+      \fi
+    \fi
+    \advance\StmtProgramTuneIter by 1\relax
+    \ifnum\StmtProgramTuneIter>220\relax
+      \StmtProgramContinuefalse
+    \fi
+  \ifStmtProgramContinue
+  \repeat
+  % Trim final: convergence deterministe de e6 vers la cible m2
+  % en ajustant uniquement les espacements (police gelee).
+  \StmtTuneIter=0\relax
+  \StmtProgramContinuetrue
+  \loop
+    \ifblank{#2}{%
+      \renewcommand{\StatementEOneUsed}{\the\StmtProgramUnifiedGap}%
+      \ifdim\StatementEOneUsed<\StatementEOneMinNoZTwo
+        \renewcommand{\StatementEOneUsed}{\StatementEOneMinNoZTwo}%
+      \fi
+    }{%
+      \renewcommand{\StatementEOneUsed}{\StatementFixedEOne}%
+    }%
+    \renewcommand{\StatementETwoUsed}{\the\StmtProgramUnifiedGap}%
+    \renewcommand{\StatementEThreeUsed}{\the\StmtProgramUnifiedGap}%
+    \setlength{\StmtProgramEFiveGap}{\dimexpr\StmtProgramUnifiedGap/3\relax}%
+    \ifdim\StmtProgramEFiveGap<\StmtProgramGapFloor
+      \setlength{\StmtProgramEFiveGap}{\StmtProgramGapFloor}%
+    \fi
+    \renewcommand{\StatementEFiveUsed}{\the\StmtProgramEFiveGap}%
+    \setlength{\StmtProgramEpcOneGap}{\StmtProgramUnifiedGap}%
+    \ifdim\StmtProgramEpcOneGap<2.0mm
+      \setlength{\StmtProgramEpcOneGap}{2.0mm}%
+    \fi
+    \renewcommand{\ProgramEpcOneUsed}{\the\StmtProgramEpcOneGap}%
+    \renewcommand{\ProgramEpcTwoUsed}{\the\StmtProgramUnifiedGap}%
+    \renewcommand{\ProgramEpcThreeUsed}{\the\StmtProgramUnifiedGap}%
+    \renewcommand{\StatementESixUsed}{\the\StmtDynamicESix}%
+    \setlength{\StmtDynamicParSkip}{\dimexpr\StmtDynamicZoneGap/3\relax}%
+    \ifdim\StmtDynamicParSkip<0.18mm
+      \setlength{\StmtDynamicParSkip}{0.18mm}%
+    \fi
+    \ifdim\StmtDynamicParSkip>0.75mm
+      \setlength{\StmtDynamicParSkip}{0.75mm}%
+    \fi
+    \renewcommand{\CardBodyFontStatementUsed}{%
+      \fontsize{\the\StmtDynamicFontSize}{\the\StmtDynamicBaseline}\selectfont%
+    }%
+    \renewcommand{\LayoutStatementParSkipUsed}{\the\StmtDynamicParSkip}%
+    \renewcommand{\LayoutStatementLineSpreadUsed}{\CardBodyLineSpreadStatement}%
+    \LayoutPrepareStatementSpacedContent{#1}%
+    \sbox{\StatementMeasureBox}{%
+      \begin{minipage}{\linewidth}%
+        \begingroup
+          \CardBodyFontStatementUsed
+          \setlength{\parskip}{\LayoutStatementParSkipUsed}%
+          \linespread{\LayoutStatementLineSpreadUsed}\selectfont
+          \LayoutStatementSpacedContent\par
+        \endgroup
+      \end{minipage}%
+    }%
+    \setlength{\StatementMeasureHeight}{\dimexpr\ht\StatementMeasureBox+\dp\StatementMeasureBox\relax}%
+    \LayoutSetStatementHeaderReserve{#2}%
+    \ifblank{#3}{%
+      \setlength{\StatementFooterBaseReserve}{\CardFooterReserveZFiveNoPrereq}%
+    }{%
+      \setlength{\StatementFooterBaseReserve}{\CardFooterReserveZFiveWithPrereq}%
+    }%
+    \setlength{\StatementFooterBaseReserve}{\dimexpr\StatementFooterBaseReserve-\ProgramFooterReserveTighten\relax}%
+    \ifdim\StatementFooterBaseReserve<\CardFooterReserveZFiveNoPrereq
+      \setlength{\StatementFooterBaseReserve}{\CardFooterReserveZFiveNoPrereq}%
+    \fi
+    \setlength{\StatementFitLimit}{\tcbtextheight}%
+    \setlength{\StatementESixMeasured}{\dimexpr\StatementFitLimit-(\StatementMeasureHeight+\StatementHeaderReserve+\StatementFooterBaseReserve)\relax}%
+    \setlength{\StatementVisibleGapMeasured}{\dimexpr\StatementESixMeasured+\StatementBottomPadUsed\relax}%
+    \setlength{\StmtProgramSlack}{\dimexpr\StatementVisibleGapMeasured-\StmtDynamicESix\relax}%
+    \setlength{\StatementSlackHeight}{\StmtProgramSlack}%
+    \ifdim\StatementSlackHeight<0pt
+      \setlength{\StatementSlackHeight}{-\StatementSlackHeight}%
+    \fi
+    \ifdim\StatementSlackHeight<\StmtProgramBestAbsSlack
+      \setlength{\StmtProgramBestAbsSlack}{\StatementSlackHeight}%
+      \setlength{\StmtProgramBestGap}{\StmtProgramUnifiedGap}%
+      \setlength{\StmtProgramBestFont}{\StmtDynamicFontSize}%
+      \setlength{\StmtProgramBestBaseline}{\StmtDynamicBaseline}%
+    \fi
+    \ifdim\StmtProgramSlack<\StmtProgramSlackTolerance
+      \ifdim\StmtProgramSlack>-\StmtProgramSlackTolerance
+        \StmtProgramContinuefalse
+      \fi
+    \fi
+    \ifStmtProgramContinue
+      \setlength{\StmtProgramUnifiedGap}{\dimexpr\StmtProgramUnifiedGap+\StmtProgramSlack\relax}%
+      \ifdim\StmtProgramUnifiedGap<\StmtProgramGapFloor
+        \setlength{\StmtProgramUnifiedGap}{\StmtProgramGapFloor}%
+      \fi
+      \ifdim\StmtProgramUnifiedGap>\StmtProgramUnifiedGapMax
+        \setlength{\StmtProgramUnifiedGap}{\StmtProgramUnifiedGapMax}%
+      \fi
+    \fi
+    \advance\StmtTuneIter by 1\relax
+    \ifnum\StmtTuneIter>30\relax
+      \StmtProgramContinuefalse
+    \fi
+  \ifStmtProgramContinue
+  \repeat
+  % Applique l'etat le plus proche de e6target rencontre pendant les boucles.
+  \setlength{\StmtProgramUnifiedGap}{\StmtProgramBestGap}%
+  \setlength{\StmtDynamicFontSize}{\StmtProgramBestFont}%
+  \setlength{\StmtDynamicBaseline}{\StmtProgramBestBaseline}%
+  % Valeurs finales synchronisees.
+  \ifblank{#2}{%
+    \renewcommand{\StatementEOneUsed}{\the\StmtProgramUnifiedGap}%
+    \ifdim\StatementEOneUsed<\StatementEOneMinNoZTwo
+      \renewcommand{\StatementEOneUsed}{\StatementEOneMinNoZTwo}%
+    \fi
+  }{%
+    \renewcommand{\StatementEOneUsed}{\StatementFixedEOne}%
+  }%
+  \ifdim\StmtProgramUnifiedGap>\StmtProgramUnifiedGapMax
+    \setlength{\StmtProgramUnifiedGap}{\StmtProgramUnifiedGapMax}%
+  \fi
+  \renewcommand{\StatementETwoUsed}{\the\StmtProgramUnifiedGap}%
+  \renewcommand{\StatementEThreeUsed}{\the\StmtProgramUnifiedGap}%
+  \setlength{\StmtProgramEFiveGap}{\dimexpr\StmtProgramUnifiedGap/3\relax}%
+  \ifdim\StmtProgramEFiveGap<\StmtProgramGapFloor
+    \setlength{\StmtProgramEFiveGap}{\StmtProgramGapFloor}%
+  \fi
+  \renewcommand{\StatementEFiveUsed}{\the\StmtProgramEFiveGap}%
+  \setlength{\StmtProgramEpcOneGap}{\StmtProgramUnifiedGap}%
+  \ifdim\StmtProgramEpcOneGap<2.0mm
+    \setlength{\StmtProgramEpcOneGap}{2.0mm}%
+  \fi
+  \renewcommand{\ProgramEpcOneUsed}{\the\StmtProgramEpcOneGap}%
+  \renewcommand{\ProgramEpcTwoUsed}{\the\StmtProgramUnifiedGap}%
+  \renewcommand{\ProgramEpcThreeUsed}{\the\StmtProgramUnifiedGap}%
+  \renewcommand{\StatementESixUsed}{\the\StmtDynamicESix}%
+  \typeout{LAYOUT-PROGRAM-WHILE iters=\the\StmtProgramTuneIter e2=\StatementETwoUsed e3=\StatementEThreeUsed e5=\StatementEFiveUsed e6target=\the\StmtDynamicESix font=\the\StmtDynamicFontSize base=\the\StmtDynamicBaseline}%
+}
+
+\newcommand{\TuneStatementSpacing}[4]{%
+  \setlength{\StmtDynamicZoneGap}{\ZoneGap}%
+  \setlength{\StmtDynamicESix}{\ZoneGap}%
+  \setlength{\StatementTopPadUsed}{\AutoTopContentMinGap}%
+  \setlength{\StatementBottomPadUsed}{\AutoBottomContentMinGap}%
+  \ifLayoutStatementProgramProfile
+    % Profil programme: pas de marges elastiques parasites autour du bloc.
+    \setlength{\StatementTopPadUsed}{0pt}%
+    \setlength{\StatementBottomPadUsed}{0pt}%
+  \fi
+  \setlength{\StmtDynamicFontSize}{\CardBodyStatementFontSizePt pt}%
+  \setlength{\StmtDynamicBaseline}{\CardBodyStatementBaselinePt pt}%
+  \setlength{\StmtFontMax}{\dimexpr\CardBodyStatementFontSizePt pt+\StmtFontGrowUsed pt\relax}%
+  \setlength{\StmtFontMin}{\dimexpr\CardBodyStatementFontSizePt pt-\StmtFontShrinkUsed pt\relax}%
+  \setlength{\StmtBaselineMax}{\dimexpr\CardBodyStatementBaselinePt pt+\StmtFontGrowUsed pt\relax}%
+  \setlength{\StmtBaselineMin}{\dimexpr\CardBodyStatementBaselinePt pt-\StmtFontShrinkUsed pt\relax}%
+  \setlength{\StmtDynamicParSkip}{\dimexpr\StmtDynamicZoneGap/3\relax}%
+  \ifLayoutStatementProgramProfile\else
+  \StmtTuneIter=0\relax
+  \loop\ifnum\StmtTuneIter<\numexpr\StmtTuneLoopsUsed\relax
+    \ifblank{#2}{%
+      \renewcommand{\StatementEOneUsed}{\the\StmtDynamicZoneGap}%
+      \ifdim\StatementEOneUsed<\StatementEOneMinNoZTwo
+        \renewcommand{\StatementEOneUsed}{\StatementEOneMinNoZTwo}%
+      \fi
+    }{%
+      \renewcommand{\StatementEOneUsed}{\StatementFixedEOne}%
+    }%
+    \ApplyStatementDynamicSpacing{#1}%
+    \setlength{\StmtDynamicParSkip}{\dimexpr\StmtDynamicZoneGap/3\relax}%
+    \renewcommand{\CardBodyFontStatementUsed}{%
+      \fontsize{\the\StmtDynamicFontSize}{\the\StmtDynamicBaseline}\selectfont%
+    }%
+    \renewcommand{\LayoutStatementParSkipUsed}{\the\StmtDynamicParSkip}%
+    \renewcommand{\LayoutStatementLineSpreadUsed}{\CardBodyLineSpreadStatement}%
+    \LayoutPrepareStatementSpacedContent{#1}%
+    \sbox{\StatementMeasureBox}{%
+      \begin{minipage}{\linewidth}%
+        \begingroup
+          \CardBodyFontStatementUsed
+          \setlength{\parskip}{\LayoutStatementParSkipUsed}%
+          \linespread{\LayoutStatementLineSpreadUsed}\selectfont
+          \LayoutStatementSpacedContent\par
+        \endgroup
+      \end{minipage}%
+    }%
+    \setlength{\StatementMeasureHeight}{\dimexpr\ht\StatementMeasureBox+\dp\StatementMeasureBox\relax}%
+    \LayoutSetStatementHeaderReserve{#2}%
+    \ifblank{#3}{%
+      \setlength{\StatementFooterBaseReserve}{\CardFooterReserveZFiveNoPrereq}%
+    }{%
+      \setlength{\StatementFooterBaseReserve}{\CardFooterReserveZFiveWithPrereq}%
+    }%
+    \setlength{\StatementFooterReserve}{\dimexpr\StatementFooterBaseReserve+\StatementESixUsed\relax}%
+    \setlength{\StatementFitLimit}{\tcbtextheight}%
+    \setlength{\StatementTotalHeight}{\dimexpr\StatementMeasureHeight+\StatementHeaderReserve+\StatementFooterReserve\relax}%
+    \setlength{\StatementESixMeasured}{\dimexpr\StatementFitLimit-(\StatementMeasureHeight+\StatementHeaderReserve+\StatementFooterBaseReserve)\relax}%
+    \setlength{\StatementVisibleGapMeasured}{\dimexpr\StatementESixMeasured+\StatementBottomPadUsed\relax}%
+    \setlength{\StatementSlackHeight}{\StatementVisibleGapMeasured}%
+    \setlength{\StmtDynamicZoneGap}{\dimexpr\StmtDynamicZoneGap+\StatementSlackHeight/\StmtGapDivisorUsed\relax}%
+    \ifdim\StatementSlackHeight>\StmtSlackTargetUsed
+      \setlength{\StmtDynamicFontSize}{\dimexpr\StmtDynamicFontSize+\BodyTuneStepPt pt\relax}%
+      \setlength{\StmtDynamicBaseline}{\dimexpr\StmtDynamicBaseline+\BodyTuneStepPt pt\relax}%
+    \else\ifdim\StatementSlackHeight<-\StmtSlackTargetUsed
+      \setlength{\StmtDynamicFontSize}{\dimexpr\StmtDynamicFontSize-\BodyTuneStepPt pt\relax}%
+      \setlength{\StmtDynamicBaseline}{\dimexpr\StmtDynamicBaseline-\BodyTuneStepPt pt\relax}%
+    \fi\fi
+    \ifdim\StmtDynamicZoneGap<\StmtGapMinUsed
+      \setlength{\StmtDynamicZoneGap}{\StmtGapMinUsed}%
+    \fi
+    \ifdim\StmtDynamicZoneGap>\StmtGapMaxUsed
+      \setlength{\StmtDynamicZoneGap}{\StmtGapMaxUsed}%
+    \fi
+    \ifdim\StmtDynamicFontSize>\StmtFontMax
+      \setlength{\StmtDynamicFontSize}{\StmtFontMax}%
+    \fi
+    \ifdim\StmtDynamicFontSize<\StmtFontMin
+      \setlength{\StmtDynamicFontSize}{\StmtFontMin}%
+    \fi
+    \ifdim\StmtDynamicBaseline>\StmtBaselineMax
+      \setlength{\StmtDynamicBaseline}{\StmtBaselineMax}%
+    \fi
+    \ifdim\StmtDynamicBaseline<\StmtBaselineMin
+      \setlength{\StmtDynamicBaseline}{\StmtBaselineMin}%
+    \fi
+    \ifdim\StmtDynamicParSkip<0.18mm
+      \setlength{\StmtDynamicParSkip}{0.18mm}%
+    \fi
+    \ifdim\StmtDynamicParSkip>0.75mm
+      \setlength{\StmtDynamicParSkip}{0.75mm}%
+    \fi
+    \advance\StmtTuneIter by 1\relax
+  \repeat
+  % Boucle de securite: enonce, tant que le contenu depasse le haut de z5,
+  % on reduit e2=e3=e5 et e4 (derive de e2/3) jusqu'a ce que ca rentre.
+  \StmtTuneIter=0\relax
+  \loop\ifnum\StmtTuneIter<25
+    \ifblank{#2}{%
+      \renewcommand{\StatementEOneUsed}{\the\StmtDynamicZoneGap}%
+      \ifdim\StatementEOneUsed<\StatementEOneMinNoZTwo
+        \renewcommand{\StatementEOneUsed}{\StatementEOneMinNoZTwo}%
+      \fi
+    }{%
+      \renewcommand{\StatementEOneUsed}{\StatementFixedEOne}%
+    }%
+    \ApplyStatementDynamicSpacing{#1}%
+    \setlength{\StmtDynamicParSkip}{\dimexpr\StmtDynamicZoneGap/3\relax}%
+    \renewcommand{\CardBodyFontStatementUsed}{%
+      \fontsize{\the\StmtDynamicFontSize}{\the\StmtDynamicBaseline}\selectfont%
+    }%
+    \renewcommand{\LayoutStatementParSkipUsed}{\the\StmtDynamicParSkip}%
+    \renewcommand{\LayoutStatementLineSpreadUsed}{\CardBodyLineSpreadStatement}%
+    \LayoutPrepareStatementSpacedContent{#1}%
+    \sbox{\StatementMeasureBox}{%
+      \begin{minipage}{\linewidth}%
+        \begingroup
+          \CardBodyFontStatementUsed
+          \setlength{\parskip}{\LayoutStatementParSkipUsed}%
+          \linespread{\LayoutStatementLineSpreadUsed}\selectfont
+          \LayoutStatementSpacedContent\par
+        \endgroup
+      \end{minipage}%
+    }%
+    \setlength{\StatementMeasureHeight}{\dimexpr\ht\StatementMeasureBox+\dp\StatementMeasureBox\relax}%
+      \LayoutSetStatementHeaderReserve{#2}%
+    \ifblank{#3}{%
+      \setlength{\StatementFooterBaseReserve}{\CardFooterReserveZFiveNoPrereq}%
+    }{%
+      \setlength{\StatementFooterBaseReserve}{\CardFooterReserveZFiveWithPrereq}%
+    }%
+    \setlength{\StatementFooterReserve}{\dimexpr\StatementFooterBaseReserve+\StatementESixUsed\relax}%
+    \setlength{\StatementFitLimit}{\tcbtextheight}%
+    \setlength{\StatementTotalHeight}{\dimexpr\StatementMeasureHeight+\StatementHeaderReserve+\StatementFooterReserve\relax}%
+    \setlength{\StatementESixMeasured}{\dimexpr\StatementFitLimit-(\StatementMeasureHeight+\StatementHeaderReserve+\StatementFooterBaseReserve)\relax}%
+    \setlength{\StatementVisibleGapMeasured}{\dimexpr\StatementESixMeasured+\StatementBottomPadUsed\relax}%
+    \setlength{\StatementSlackHeight}{\StatementVisibleGapMeasured}%
+    \ifdim\StatementVisibleGapMeasured<0pt
+      % Priorite 1: reduire la police d'un cran.
+      \ifdim\StmtDynamicFontSize>\StmtFontMin
+        \setlength{\StmtDynamicFontSize}{\dimexpr\StmtDynamicFontSize-\BodyTuneStepPt pt\relax}%
+        \setlength{\StmtDynamicBaseline}{\dimexpr\StmtDynamicBaseline-\BodyTuneStepPt pt\relax}%
+        \ifdim\StmtDynamicFontSize<\StmtFontMin
+          \setlength{\StmtDynamicFontSize}{\StmtFontMin}%
+        \fi
+        \ifdim\StmtDynamicBaseline<\StmtBaselineMin
+          \setlength{\StmtDynamicBaseline}{\StmtBaselineMin}%
+        \fi
+      \else
+        % Priorite 2: si police mini, compresser les espacements.
+        \setlength{\StmtDynamicZoneGap}{\dimexpr\StmtDynamicZoneGap-\EmergencyGapShrinkStep\relax}%
+        \ifdim\StmtDynamicZoneGap<\StmtGapMinUsed
+          \setlength{\StmtDynamicZoneGap}{\StmtGapMinUsed}%
+        \fi
+      \fi
+    \else
+      % Pas de depassement: reallocation progressive du vide e6.
+      \ifdim\StatementVisibleGapMeasured>\StmtSlackTargetUsed
+        \setlength{\StmtDynamicZoneGap}{\dimexpr\StmtDynamicZoneGap+\StatementVisibleGapMeasured/\StmtGapDivisorUsed\relax}%
+        \ifdim\StmtDynamicZoneGap>\StmtGapMaxUsed
+          \setlength{\StmtDynamicZoneGap}{\StmtGapMaxUsed}%
+        \fi
+      \else\ifdim\StatementVisibleGapMeasured<-\StmtSlackTargetUsed
+        \setlength{\StmtDynamicZoneGap}{\dimexpr\StmtDynamicZoneGap-\EmergencyGapShrinkStep\relax}%
+        \ifdim\StmtDynamicZoneGap<\StmtGapMinUsed
+          \setlength{\StmtDynamicZoneGap}{\StmtGapMinUsed}%
+        \fi
+      \else
+        \StmtTuneIter=25\relax
+      \fi\fi
+    \fi
+    \advance\StmtTuneIter by 1\relax
+  \repeat
+  \fi
+  \ifblank{#2}{%
+    \renewcommand{\StatementEOneUsed}{\the\StmtDynamicZoneGap}%
+    \ifdim\StatementEOneUsed<\StatementEOneMinNoZTwo
+      \renewcommand{\StatementEOneUsed}{\StatementEOneMinNoZTwo}%
+    \fi
+  }{%
+    \renewcommand{\StatementEOneUsed}{\StatementFixedEOne}%
+  }%
+  \ApplyStatementDynamicSpacing{#1}%
+  \ifLayoutStatementProgramProfile\fi
+  \setlength{\StmtDynamicParSkip}{\dimexpr\StmtDynamicZoneGap/3\relax}%
+  \renewcommand{\CardBodyFontStatementUsed}{%
+    \fontsize{\the\StmtDynamicFontSize}{\the\StmtDynamicBaseline}\selectfont%
+  }%
+  \renewcommand{\LayoutStatementParSkipUsed}{\the\StmtDynamicParSkip}%
+  \renewcommand{\LayoutStatementLineSpreadUsed}{\CardBodyLineSpreadStatement}%
+  % Regle demandee: carte avec un seul programme -> meme taille de police
+  % dans le programme et dans le corps de la carte.
+  \ifLayoutStatementProgramProfile
+    \edef\layoutProgSingleFontPt{\csname strip@pt\endcsname\StmtDynamicFontSize}%
+    \edef\layoutProgSingleBasePt{\csname strip@pt\endcsname\StmtDynamicBaseline}%
+    \renewcommand{\ProgramCalcSingleFontStart}{\layoutProgSingleFontPt}%
+    \renewcommand{\ProgramCalcSingleFontMin}{\layoutProgSingleFontPt}%
+    \renewcommand{\ProgramCalcSingleFontMax}{\layoutProgSingleFontPt}%
+    \renewcommand{\ProgramCalcSingleBaseStart}{\layoutProgSingleBasePt}%
+    % Recalage final apres gel de la police du programme simple:
+    % le contenu mesure peut changer, on reboucle pour minimiser e6.
+    \RebalanceStatementProgramGaps{#1}{#2}{#3}%
+  \fi
+  \LayoutPrepareStatementSpacedContent{#1}%
+  % Mesure finale explicite de e6 pour diagnostic et boucles futures.
+  \sbox{\StatementMeasureBox}{%
+    \begin{minipage}{\linewidth}%
+      \begingroup
+        \CardBodyFontStatementUsed
+        \setlength{\parskip}{\LayoutStatementParSkipUsed}%
+        \linespread{\LayoutStatementLineSpreadUsed}\selectfont
+        \LayoutStatementSpacedContent\par
+      \endgroup
+    \end{minipage}%
+  }%
+  \setlength{\StatementMeasureHeight}{\dimexpr\ht\StatementMeasureBox+\dp\StatementMeasureBox\relax}%
+  \LayoutSetStatementHeaderReserve{#2}%
+  \ifblank{#3}{%
+    \setlength{\StatementFooterBaseReserve}{\CardFooterReserveZFiveNoPrereq}%
+  }{%
+    \setlength{\StatementFooterBaseReserve}{\CardFooterReserveZFiveWithPrereq}%
+  }%
+  \ifLayoutStatementProgramProfile
+    \setlength{\StatementFooterBaseReserve}{\dimexpr\StatementFooterBaseReserve-\ProgramFooterReserveTighten\relax}%
+    \ifdim\StatementFooterBaseReserve<\CardFooterReserveZFiveNoPrereq
+      \setlength{\StatementFooterBaseReserve}{\CardFooterReserveZFiveNoPrereq}%
+    \fi
+  \fi
+  \setlength{\StatementESixMeasured}{\dimexpr\tcbtextheight-(\StatementMeasureHeight+\StatementHeaderReserve+\StatementFooterBaseReserve)\relax}%
+  \setlength{\StatementVisibleGapMeasured}{\dimexpr\StatementESixMeasured+\StatementBottomPadUsed\relax}%
+  \ifLayoutStatementProgramProfile
+    \typeout{LAYOUT-PROGRAM card="#4" e6raw=\the\StatementESixMeasured e6vis=\the\StatementVisibleGapMeasured e1=\StatementEOneUsed e2=\StatementETwoUsed e3=\StatementEThreeUsed e5=\StatementEFiveUsed font=\the\StmtDynamicFontSize base=\the\StmtDynamicBaseline}%
+  \fi
+}
+
+\newtcolorbox{cardbox}[7]{%
+  enhanced,
+  sharp corners,
+  colback=white,
+  colframe=#7,
+  boxrule=4.2pt,
+  left=0.8mm,right=0.8mm,top=4.8mm,bottom=2.6mm,
+  valign=top,
+  height=\CardHeight,
+  width=\linewidth,
+  underlay={%
+    % Verso/corrige : fond uni gris tres clair.
+    \ifCorrectionSide
+      \path[fill=black!8] (interior.south west) rectangle (interior.north east);
+    \fi
+  },
+  overlay={%
+    % z0: zone globale utile de la carte (interieur du cadre colore apres m2).
+    \coordinate (zZeroNW) at (interior.north west);
+    \coordinate (zZeroNE) at (interior.north east);
+    \coordinate (zZeroSW) at (interior.south west);
+    \coordinate (zZeroSE) at (interior.south east);
+
+    \DrawCropMarks
+
+    % TITRE
+    \ifCorrectionSide
+      % Corrige: ligne unique centree (icone + "Corrige X.i. n°k").
+      \node[
+        anchor=north,
+        align=center,
+        text width=\tcbtextwidth,
+        inner sep=0pt,
+        outer sep=0pt
+      ] at ([yshift=-\TitleTopGap]frame.north)
+      {\UniformCorrigeTitle{\tcbtextwidth}{#1}};
+    \else
+      \LayoutSetCardTargetFromTitle{#1}
+      \node[
+        anchor=north west,
+        inner sep=0pt,
+        outer sep=0pt
+      ] at (interior.north west) {\hypertarget{\LayoutCardTarget}{}};
+      \node[
+        anchor=north,
+        align=center,
+        text width=\tcbtextwidth,
+        inner sep=0pt,
+        outer sep=0pt
+      ] at ([yshift=-\TitleTopGap]frame.north)
+      {\UniformTitle{\tcbtextwidth}{#1}};
+    \fi
+
+    % Footer z5 complet (enonces) : chapitre + icones + prerequis.
+    \ifCorrectionSide\else
+      \DrawStatementFooter{#4}{#5}{#6}%
+    \fi
+
+    % Badge corrigé en bas supprimé (désormais en zone titre).
+  },
+  before upper={%
+    % Reglages du corps (z3+z4): taille uniforme dans toute la carte.
+    % Les commandes de taille locales dans le contenu sont neutralisees.
+    \ifCorrectionSide
+      \setlength{\parskip}{\CardBodyParSkipCorrection}%
+      \linespread{\CardBodyLineSpreadCorrection}\selectfont%
+    \else
+      \setlength{\parskip}{\CardBodyParSkipStatement}%
+      \linespread{\CardBodyLineSpreadStatement}\selectfont%
+    \fi
+
+    \ifCorrectionSide
+      \LayoutSelectCorrectionProfile{#3}{#2}%
+      % Boucle de convergence: repartit le vide residuel de z0 dans e1..e5.
+      \TuneCorrectionSpacing{#3}%
+      % Corriges: z2 = rappel optionnel (sinon vide).
+      \ifblank{#2}{%
+        \vspace*{\CorrDynamicZoneGap}%
+      }{%
+        \vspace*{\CorrDynamicZoneGap}%
+        \par\noindent
+        {\centering
+          {\color{BlueTitle}\CardCalloutFamily\bfseries
+            \FitToWidthX{\tcbtextwidth}{0.86}{\hbox{\LayoutVoirDisplay{#2}}}%
+          }\par
+        }%
+        \vspace{\CorrDynamicZoneGap}%
+      }%
+    \else
+      \LayoutSelectStatementProfile{#3}{#2}%
+      % Detection fiable des cartes "programme de calcul" via le titre.
+      \LayoutMaybeActivateProgramFromTitle{#1}%
+      % Detection par contenu brut (couvre aussi les titres non explicites).
+      \LayoutMaybeActivateProgramFromContent{#3}%
+      \TuneStatementSpacing{#3}{#2}{#5}{#1}%
+      % z2 Lecon : centree + auto-fit horizontal (1 ligne).
+      \ifblank{#2}{}{%
+        \vspace*{\StatementEOneUsed}%
+        \par\noindent
+        {\centering
+          \textcolor{LinkRed}{%
+            \UniformLecon{\tcbtextwidth}{\LayoutVoirDisplay{#2}}%
+          }\par
+        }%
+        \vspace{\StatementETwoUsed}%
+      }%
+      \ifblank{#2}{%
+        % Sans zone z2 (Leçon), on supprime z2 et e2.
+        % Le contenu demarre toujours juste apres e1 sous z1,
+        % y compris pour le profil programme.
+        \vspace*{\StatementEOneUsed}%
+      }{}%
+    \fi
+    \begingroup
+    \ifCorrectionSide
+      \CardBodyFontCorrectionUsed
+      \let\tiny\CardBodyFontCorrectionUsed
+      \let\scriptsize\CardBodyFontCorrectionUsed
+      \let\footnotesize\CardBodyFontCorrectionUsed
+      \let\small\CardBodyFontCorrectionUsed
+      \let\normalsize\CardBodyFontCorrectionUsed
+      \let\large\CardBodyFontCorrectionUsed
+      \let\Large\CardBodyFontCorrectionUsed
+      \let\LARGE\CardBodyFontCorrectionUsed
+      \let\huge\CardBodyFontCorrectionUsed
+      \let\Huge\CardBodyFontCorrectionUsed
+    \else
+      \CardBodyFontStatementUsed
+      \let\tiny\CardBodyFontStatementUsed
+      \let\scriptsize\CardBodyFontStatementUsed
+      \let\footnotesize\CardBodyFontStatementUsed
+      \let\small\CardBodyFontStatementUsed
+      \let\normalsize\CardBodyFontStatementUsed
+      \let\large\CardBodyFontStatementUsed
+      \let\Large\CardBodyFontStatementUsed
+      \let\LARGE\CardBodyFontStatementUsed
+      \let\huge\CardBodyFontStatementUsed
+      \let\Huge\CardBodyFontStatementUsed
+    \fi
+    % Neutralise les changements de taille locaux dans le contenu
+    % pour conserver une taille uniforme pilotee par le layout.
+    \renewcommand{\fontsize}[2]{}%
+      \AutoDistributeCardContent{#3}%
+    \endgroup
+    % Réserve en bas: empêche toute superposition avec footer/icones.
+    \ifCorrectionSide
+      % Corriges: pas de zone z5, z4 peut descendre jusqu'a m2.
+    \else
+      % Enonces: utilise exactement la meme reserve z5 que celle mesuree
+      % pendant les boucles de layout, pour que e6 final (z4->z5) corresponde
+      % bien a la cible (m2).
+      \par\vspace*{\StatementESixUsed}%
+      \par\vspace*{\StatementFooterBaseReserve}%
+    \fi
+  }%
+}
+
+\NewDocumentCommand{\Card}{m m m m m m}{%
+  \LayoutRegisterCardColor{#1}{CardRed}%
+  \begin{cardbox}{#1}{#2}{#3}{#4}{#5}{#6}{CardRed}\end{cardbox}%
+}
+
+\NewDocumentCommand{\CardColor}{m m m m m m m}{%
+  \LayoutRegisterCardColor{#1}{#7}%
+  \begin{cardbox}{#1}{#2}{#3}{#4}{#5}{#6}{#7}\end{cardbox}%
+}

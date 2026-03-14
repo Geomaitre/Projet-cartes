@@ -1,0 +1,38 @@
+# macOS
+.DS_Store
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+
+# Generated previews/exports
+main.pdf
+*_preview.pdf
+previews/
+.tmp/
+/tmp_*.png
+/page*_after_*.png
+/page*_before_*.png
+/tmp_page*.png
+assets/crops/_tmp/
+assets/crops/figures/_test_*.jpg
+assets/crops/test/
+.tools/tectonic.tar.gz
+
+# Editor
+.vscode/.DS_Store

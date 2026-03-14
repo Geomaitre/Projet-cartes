@@ -1,0 +1,82 @@
+% ===================== Polices (titre + Voir...) =====================
+\IfFontExistsTF{Calibri}{%
+  \newfontfamily\CardTitleFamily{Calibri}[Ligatures=TeX]%
+  \newfontfamily\CardCalloutFamily{Calibri}[Ligatures=TeX]%
+}{%
+  \newfontfamily\CardTitleFamily{Arial}[Ligatures=TeX]%
+  \newfontfamily\CardCalloutFamily{Arial}[Ligatures=TeX]%
+}
+
+% ===================== Titre =====================
+\NewDocumentCommand{\CardTitle}{m m m}{%
+  \ifCorrectionSide
+    {\CardTitleFamily\bfseries Corrigé}\ %
+    {\CardTitleFamily\color{BlueTitle}\bfseries #1\ #3}%
+  \else
+    {\CardTitleFamily\color{BlueTitle}\bfseries #1}\ %
+    {\CardTitleFamily\bfseries #2}\ %
+    {\CardTitleFamily\color{BlueTitle}\bfseries #3}%
+  \fi
+}
+
+% Titre uniforme sur toutes les cartes (meme taille),
+% avec compression X auto pour forcer une seule ligne.
+\newcommand{\TitleFont}{\CardTitleFamily\bfseries\fontsize{14.5}{14.5}\selectfont}
+\makeatletter
+\newsavebox{\CardFitMeasureBox}
+\newsavebox{\LeconIconMeasureBox}
+\newcommand{\FitToWidthX}[3]{%
+  \sbox{\CardFitMeasureBox}{#3}%
+  \ifdim\wd\CardFitMeasureBox>#1
+    \dimen0=#1\relax
+    \dimen2=\wd\CardFitMeasureBox\relax
+    \edef\ScaleFactor{\strip@pt\dimexpr\dimen0/\dimen2\relax}%
+    \ifdim\dimexpr\ScaleFactor pt\relax < \dimexpr #2 pt\relax
+      \scalebox{#2}[1]{#3}%
+    \else
+      \scalebox{\ScaleFactor}[1]{#3}%
+    \fi
+  \else
+    #3%
+  \fi
+}
+\makeatother
+
+\newcommand{\UniformTitle}[2]{%
+  \FitToWidthX{#1}{\TitleMinXScale}{\mbox{\TitleFont #2}}%
+}
+
+\newcommand{\UniformLecon}[2]{%
+  \sbox{\LeconIconMeasureBox}{\hbox{\LeconIcon\hspace{\LeconIconTextGap}}}%
+  \dimen0=#1\relax
+  \advance\dimen0 by -\wd\LeconIconMeasureBox
+  \ifdim\dimen0<8mm
+    \dimen0=8mm
+  \fi
+  \hbox{%
+    \usebox{\LeconIconMeasureBox}%
+    \FitToWidthX{\dimen0}{\LeconMinXScale}{\hbox{\CalloutFont\raisebox{\LeconTextRaise}{#2}}}%
+  }%
+}
+
+\newcommand{\UniformCorrigeTitle}[2]{%
+  \FitToWidthX{#1}{\CorrigeTitleMinXScale}{%
+    \mbox{\TitleFont #2}%
+  }%
+}
+
+% ===================== z2 Lecon =====================
+\makeatletter
+\newcommand{\FitToWidth}[3]{%
+  \sbox{\CardFitMeasureBox}{#3}%
+  \ifdim\wd\CardFitMeasureBox>#1
+    % Reduction exacte a la largeur cible (pas de compression "a 80%" arbitraire)
+    \resizebox{#1}{!}{#3}%
+  \else
+    #3%
+  \fi
+}
+\makeatother
+
+% Police fixe, homogène, et < titre
+\newcommand{\CalloutFont}{\CardCalloutFamily\normalsize\bfseries}

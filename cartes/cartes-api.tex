@@ -1,0 +1,713 @@
+\NewDocumentCommand{\Sheet}{m +m +m}{%
+  \SetChapter{#1}%
+  \OneColLayoutfalse
+  \CorrectionsOff
+  \RectoRaster{#2}%
+  \DrawPageCutGuides
+  \newpage
+  \CorrectionsOn
+  \VersoRaster{#3}%
+  \DrawPageCutGuides
+  \CorrectionsOff
+  \OneColLayoutfalse
+}
+
+\NewDocumentCommand{\SheetOneCol}{m +m +m}{%
+  \SetChapter{#1}%
+  \OneColLayouttrue
+  \CorrectionsOff
+  \RectoRasterOneCol{#2}%
+  \DrawPageCutGuidesOneCol
+  \newpage
+  \CorrectionsOn
+  \VersoRasterOneCol{#3}%
+  \DrawPageCutGuidesOneCol
+  \CorrectionsOff
+  \OneColLayoutfalse
+}
+
+% Sauvegarde la vraie commande \fontsize avant neutralisation locale
+% dans le moteur de layout global.
+\let\LayoutRealFontsize\fontsize
+
+% Structure "consigne + bloc" pour cartes d'enonces.
+% En mode manuel:
+% - z3 (consigne) commence en haut de la zone de contenu.
+% - e3 (consigne -> bloc questions) est fixe via \ConsigneToBodyGap.
+% - l'espace restant est absorbe en bas pour proteger z5.
+\newlength{\CardConsigneBodyHeight}
+\setlength{\CardConsigneBodyHeight}{60mm}
+\NewDocumentCommand{\CardConsigneBloc}{O{\CardConsigneBodyHeight} m +m}{%
+  \begingroup
+  \setlength{\parskip}{0pt}%
+  \vspace*{\ConsigneTopGap}%
+  \noindent
+  #2\par
+  \vspace*{\ConsigneToBodyGap}%
+  \noindent\begin{minipage}[t]{\linewidth}\vspace{0pt}#3\end{minipage}\par
+  \endgroup
+}
+
+\NewDocumentCommand{\CardManual}{m m m m m m}{%
+  {\LayoutRegisterCardColor{#1}{CardRed}\CardManualLayouttrue\begin{cardbox}{#1}{#2}{#3}{#4}{#5}{#6}{CardRed}\end{cardbox}}%
+}
+
+\NewDocumentCommand{\CardManualColor}{m m m m m m m}{%
+  {\LayoutRegisterCardColor{#1}{#7}\CardManualLayouttrue\begin{cardbox}{#1}{#2}{#3}{#4}{#5}{#6}{#7}\end{cardbox}}%
+}
+
+% Carte aeree "consigne + 2 colonnes" (type L2):
+% - consigne explicite
+% - distribution verticale via CardConsigneBloc
+% - separation horizontale stable entre colonnes
+\NewDocumentCommand{\CardConsigneDeuxColonnes}{O{\CardConsigneBodyHeight} m +m}{%
+  \CardConsigneBloc[#1]
+  {#2}
+  {{\normalsize\linespread{1.02}\selectfont
+    \setlength{\tabcolsep}{0pt}%
+    \renewcommand{\arraystretch}{1.30}%
+    \begin{tabular}{@{}l@{\hspace{9mm}}l@{}}
+    #3
+    \end{tabular}}}%
+}
+
+% Variante L2 en une seule colonne:
+% meme logique de densite/respiration que la macro 2 colonnes.
+\NewDocumentCommand{\CardConsigneUneColonne}{O{\CardConsigneBodyHeight} m +m}{%
+  \CardConsigneBloc[#1]
+  {#2}
+  {{\normalsize\linespread{1.02}\selectfont
+    \setlength{\tabcolsep}{0pt}%
+    \renewcommand{\arraystretch}{1.30}%
+    \begin{tabular}{@{}l@{}}
+    #3
+    \end{tabular}}}%
+}
+
+% Variante "consigne + bloc libre" pour figures/programmes.
+\NewDocumentCommand{\CardConsigneBlocLibre}{O{\CardConsigneBodyHeight} m +m}{%
+  \CardConsigneBloc[#1]
+  {#2}
+  {{\normalsize\linespread{1.02}\selectfont #3}}%
+}
+
+% Variante explicite avec zone programme (zpc) entre consigne (z3) et questions (z4).
+% Important: ne pas cumuler des espacements "locaux" avec ceux deja pilotes
+% globalement par le moteur de layout (e1..e5 + distribution verticale).
+% Ici, on n'ajoute donc pas de marge haute supplementaire et on utilise
+% un ecart unique (e3 dynamique) de part et d'autre de zpc.
+\NewDocumentCommand{\CardConsigneProgrammeBloc}{O{\CardConsigneBodyHeight} m +m +m}{%
+  \begingroup
+  \setlength{\parskip}{0pt}%
+  \vspace*{\ProgramEpcOneUsed}%
+  \noindent
+  \ignorespaces#2\unskip\par\nointerlineskip
+  \vspace*{\ProgramEpcTwoUsed}%
+  \noindent\begin{minipage}[t]{\linewidth}\vspace{0pt}\ignorespaces#3\unskip\end{minipage}\par\nointerlineskip
+  \vspace*{\ProgramEpcThreeUsed}%
+  \noindent\ignorespaces#4\unskip\par
+  \endgroup
+}
+
+% Programme de calcul: boucle auto pour forcer les lignes sur 1 ligne
+% (sauf une ligne exceptionnelle autorisee a passer sur 2 lignes).
+\newsavebox{\ProgramCalcMeasureBox}
+\newlength{\ProgramCalcFontSize}
+\newlength{\ProgramCalcBaseline}
+\newlength{\ProgramCalcMinFontSize}
+\newlength{\ProgramCalcMaxFontSize}
+\newlength{\ProgramCalcTargetWidth}
+\newlength{\ProgramCalcTargetMinWidth}
+\newlength{\ProgramCalcTargetMaxWidth}
+\newlength{\ProgramCalcMaxLineWidth}
+\newlength{\ProgramCalcAutoBoxWidth}
+\newlength{\ProgramCalcWrapIndent}
+\newlength{\ProgramCalcPrefixWidth}
+\newcount\ProgramCalcIter
+\newif\ifProgramCalcFits
+% Police locale des programmes (independante du gel global de \fontsize).
+\makeatletter
+\newcommand{\ProgramCalcApplyFont}[2]{%
+  \LayoutRealFontsize{#1}{#2}\selectfont
+}
+\makeatother
+% m3: marge interieure cadre programme.
+% On aligne aussi l'ecart puce->texte sur m3 pour un rendu visuel symetrique.
+\newcommand{\ProgramCalcBulletSep}{0.65mm}
+\newcommand{\ProgramCalcInnerPad}{0.65mm}
+\newcommand{\ProgramCalcFontStart}{8.4}
+\newcommand{\ProgramCalcBaseStart}{9.6}
+\newcommand{\ProgramCalcFontMin}{5.8}
+\newcommand{\ProgramCalcFontMax}{9.2}
+\newcommand{\ProgramCalcFontStep}{0.12}
+% Profils de mise en page des programmes:
+% - single: un seul programme dans la carte
+% - dual: deux programmes cote a cote
+\newcommand{\ProgramCalcSingleFontStart}{10.4}
+\newcommand{\ProgramCalcSingleBaseStart}{12.5}
+\newcommand{\ProgramCalcSingleFontMin}{9.8}
+\newcommand{\ProgramCalcSingleFontMax}{10.8}
+\newcommand{\ProgramCalcDualFontStart}{10.4}
+\newcommand{\ProgramCalcDualBaseStart}{12.0}
+\newcommand{\ProgramCalcDualFontMin}{6.8}
+\newcommand{\ProgramCalcDualFontMax}{10.4}
+\newcommand{\ProgramCalcSingleTargetMinRatio}{0.70}
+\newcommand{\ProgramCalcSingleTargetMaxRatio}{0.96}
+\newcommand{\ProgramCalcDualTargetMinRatio}{0.55}
+\newcommand{\ProgramCalcDualTargetMaxRatio}{0.99}
+% Styles visuels programmes (cpc1/cpc2 + nompc1/nompc2)
+\newcommand{\ProgramCpcFillColor}{CardBlue!4}
+\newcommand{\ProgramNomPcFillColor}{white}
+\newlength{\ProgramMarginMThree}
+\setlength{\ProgramMarginMThree}{1.20mm}
+\newlength{\ProgramNomPcInset}
+\setlength{\ProgramNomPcInset}{\ProgramMarginMThree}
+\newlength{\ProgramKOneMax}
+\newlength{\ProgramKTwoMax}
+\newlength{\ProgramLcpcOne}
+\newlength{\ProgramLcpcTwo}
+\newlength{\ProgramLmaxMax}
+\newlength{\ProgramLmax}
+\newlength{\ProgramDualGap}
+\setlength{\ProgramDualGap}{1.0mm}
+\newlength{\ProgramSharedFontSize}
+\newlength{\ProgramSharedBaseline}
+\newlength{\ProgramSharedFontMin}
+\newlength{\ProgramSharedFontMax}
+\newlength{\ProgramFontStepLen}
+\newcount\ProgramSharedIter
+\newcommand{\ProgramCalcLineNoWrap}[1]{\mbox{\textbullet\hspace{\ProgramCalcBulletSep}#1}}
+\newcommand{\ProgramCalcLineWrap}[1]{%
+  \settowidth{\ProgramCalcPrefixWidth}{\textbullet\hspace{\ProgramCalcBulletSep}}%
+  \setlength{\ProgramCalcWrapIndent}{\ProgramCalcPrefixWidth}%
+  \hangindent=\ProgramCalcWrapIndent\hangafter=1\relax
+  \textbullet\hspace{\ProgramCalcBulletSep}#1%
+}
+\newcommand{\ProgramCalcRenderNoWrapLine}[1]{\raggedright\ProgramCalcLineNoWrap{#1}\par}
+\newcommand{\ProgramCalcRenderWrapLine}[1]{%
+  \raggedright
+  \settowidth{\ProgramCalcPrefixWidth}{\textbullet\hspace{\ProgramCalcBulletSep}}%
+  \setlength{\ProgramCalcWrapIndent}{\ProgramCalcPrefixWidth}%
+  \hangindent=\ProgramCalcWrapIndent\hangafter=1\relax
+  \textbullet\hspace{\ProgramCalcBulletSep}#1\par
+}
+\newcommand{\ProgramCalcLineAt}[2]{%
+  \ifnum#1=\ProgramCalcWrapIndex
+    \ProgramCalcRenderWrapLine{#2}%
+  \else
+    \ProgramCalcRenderNoWrapLine{#2}%
+  \fi
+}
+\newcommand{\ProgramCalcMeasureLineAt}[3]{%
+  \ifnum#1=#2\relax
+  \else
+    \sbox{\ProgramCalcMeasureBox}{\hbox{{\ProgramCalcApplyFont{\the\ProgramCalcFontSize}{\the\ProgramCalcBaseline}\ProgramCalcLineNoWrap{#3}}}}%
+    \ifdim\wd\ProgramCalcMeasureBox>\ProgramCalcMaxLineWidth
+      \setlength{\ProgramCalcMaxLineWidth}{\wd\ProgramCalcMeasureBox}%
+    \fi
+  \fi
+}
+\newcommand{\ProgramCalcMeasureNoWrap}[1]{%
+  \sbox{\ProgramCalcMeasureBox}{\ProgramCalcLineNoWrap{#1}}%
+  \ifdim\wd\ProgramCalcMeasureBox>\ProgramCalcTargetWidth
+    \ProgramCalcFitsfalse
+  \fi
+}
+\newcommand{\ProgramCalcRenderLine}[2]{%
+  \ifblank{#2}{}{%
+    \ifnum#1=\ProgramCalcWrapIndex
+      \ProgramCalcLineWrap{#2}%
+    \else
+      \ProgramCalcLineNoWrap{#2}%
+    \fi
+    \\%
+  }%
+}
+\newcount\ProgramCalcWrapIndex
+\newcommand{\ProgramCalcZone}[1]{%
+  \vspace*{\ProgramZoneTopGap}%
+  #1\par
+  \vspace*{\ProgramZoneBottomGap}%
+}
+
+\newcommand{\ProgramMeasureLineInto}[2]{%
+  \ifblank{#2}{}{%
+    \sbox{\ProgramCalcMeasureBox}{%
+      \hbox{{\ProgramCalcApplyFont{\the\ProgramSharedFontSize}{\the\ProgramSharedBaseline}\ProgramCalcLineNoWrap{#2}}}%
+    }%
+    \ifdim\wd\ProgramCalcMeasureBox>#1
+      \setlength{#1}{\wd\ProgramCalcMeasureBox}%
+    \fi
+  }%
+}
+
+\newcommand{\ProgramMeasureKMaxFive}[6]{%
+  \setlength{#1}{0pt}%
+  \ProgramMeasureLineInto{#1}{#2}%
+  \ProgramMeasureLineInto{#1}{#3}%
+  \ProgramMeasureLineInto{#1}{#4}%
+  \ProgramMeasureLineInto{#1}{#5}%
+  \ProgramMeasureLineInto{#1}{#6}%
+}
+
+\newcommand{\ProgramComputeLcpcFromK}[2]{%
+  \setlength{#1}{\dimexpr#2+2\ProgramMarginMThree\relax}%
+}
+
+\newcommand{\ProgramComputeLmaxMaxDual}{%
+  \setlength{\ProgramLmaxMax}{\dimexpr\linewidth-\ProgramDualGap\relax}%
+}
+
+\newcommand{\ProgramComputeLmaxDual}{%
+  \setlength{\ProgramLmax}{\dimexpr\ProgramLcpcOne+\ProgramLcpcTwo\relax}%
+}
+
+\newcommand{\ProgramSetBaselineFromSize}{%
+  \setlength{\ProgramSharedBaseline}{\dimexpr\ProgramSharedFontSize+1.2pt\relax}%
+}
+
+\newcommand{\ProgramTuneSingleFive}[5]{%
+  \setlength{\ProgramSharedFontSize}{\ProgramCalcSingleFontMax pt}%
+  \setlength{\ProgramSharedFontMin}{\ProgramCalcSingleFontMin pt}%
+  \setlength{\ProgramFontStepLen}{\ProgramCalcFontStep pt}%
+  \ProgramSharedIter=0\relax
+  \loop\ifnum\ProgramSharedIter<80
+    \ProgramSetBaselineFromSize
+    \ProgramMeasureKMaxFive{\ProgramKOneMax}{#1}{#2}{#3}{#4}{#5}%
+    \ProgramComputeLcpcFromK{\ProgramLcpcOne}{\ProgramKOneMax}%
+    \setlength{\ProgramLmaxMax}{\linewidth}%
+    \ifdim\ProgramLcpcOne>\ProgramLmaxMax
+      \setlength{\ProgramSharedFontSize}{\dimexpr\ProgramSharedFontSize-\ProgramFontStepLen\relax}%
+      \ifdim\ProgramSharedFontSize<\ProgramSharedFontMin
+        \setlength{\ProgramSharedFontSize}{\ProgramSharedFontMin}%
+        \ProgramSharedIter=80\relax
+      \fi
+    \else
+      \ProgramSharedIter=80\relax
+    \fi
+    \advance\ProgramSharedIter by 1\relax
+  \repeat
+  \ProgramSetBaselineFromSize
+  \ProgramMeasureKMaxFive{\ProgramKOneMax}{#1}{#2}{#3}{#4}{#5}%
+  \ProgramComputeLcpcFromK{\ProgramLcpcOne}{\ProgramKOneMax}%
+  \ifdim\ProgramLcpcOne>\linewidth
+    \setlength{\ProgramLcpcOne}{\linewidth}%
+  \fi
+}
+
+\newcommand{\ProgramDualTitleA}{}%
+\newcommand{\ProgramDualAOne}{}%
+\newcommand{\ProgramDualATwo}{}%
+\newcommand{\ProgramDualAThree}{}%
+\newcommand{\ProgramDualAFour}{}%
+\newcommand{\ProgramDualAFive}{}%
+
+\newcommand{\ProgramTuneDualFromAB}[5]{%
+  % Variables de la methode (schema utilisateur):
+  % - k1max = largeur max des lignes etapes de P1 (puce incluse)
+  % - Lcpc1  = k1max + 2*m3
+  % - k2max = largeur max des lignes etapes de P2 (puce incluse)
+  % - Lcpc2  = k2max + 2*m3
+  % - Lmaxmax = largeur dispo dans z0 pour les deux cadres
+  %             (ici: \linewidth - ecart inter-cadres)
+  % Contrainte d'ajustement: Lcpc1 + Lcpc2 <= Lmaxmax
+  \setlength{\ProgramSharedFontSize}{\ProgramCalcDualFontMax pt}%
+  \setlength{\ProgramSharedFontMin}{\ProgramCalcDualFontMin pt}%
+  \setlength{\ProgramFontStepLen}{\ProgramCalcFontStep pt}%
+  \ProgramSharedIter=0\relax
+  \loop\ifnum\ProgramSharedIter<120
+    \ProgramSetBaselineFromSize
+    \ProgramMeasureKMaxFive{\ProgramKOneMax}{\ProgramDualAOne}{\ProgramDualATwo}{\ProgramDualAThree}{\ProgramDualAFour}{\ProgramDualAFive}%
+    \ProgramMeasureKMaxFive{\ProgramKTwoMax}{#1}{#2}{#3}{#4}{#5}%
+    \ProgramComputeLcpcFromK{\ProgramLcpcOne}{\ProgramKOneMax}%
+    \ProgramComputeLcpcFromK{\ProgramLcpcTwo}{\ProgramKTwoMax}%
+    \ProgramComputeLmaxDual
+    \ProgramComputeLmaxMaxDual
+    \ifdim\ProgramLmax>\ProgramLmaxMax
+      \setlength{\ProgramSharedFontSize}{\dimexpr\ProgramSharedFontSize-\ProgramFontStepLen\relax}%
+      \ifdim\ProgramSharedFontSize<\ProgramSharedFontMin
+        \setlength{\ProgramSharedFontSize}{\ProgramSharedFontMin}%
+        \ProgramSharedIter=120\relax
+      \fi
+    \else
+      \ProgramSharedIter=120\relax
+    \fi
+    \advance\ProgramSharedIter by 1\relax
+  \repeat
+  \ProgramSetBaselineFromSize
+  \ProgramMeasureKMaxFive{\ProgramKOneMax}{\ProgramDualAOne}{\ProgramDualATwo}{\ProgramDualAThree}{\ProgramDualAFour}{\ProgramDualAFive}%
+  \ProgramMeasureKMaxFive{\ProgramKTwoMax}{#1}{#2}{#3}{#4}{#5}%
+  \ProgramComputeLcpcFromK{\ProgramLcpcOne}{\ProgramKOneMax}%
+  \ProgramComputeLcpcFromK{\ProgramLcpcTwo}{\ProgramKTwoMax}%
+  \ProgramComputeLmaxDual
+}
+
+\NewDocumentCommand{\ProgramCalcBoxRenderFive}{m m m m m m m m m}{%
+  \ifblank{#2}{%
+    \begin{tcolorbox}[
+      enhanced,
+      colback=\ProgramCpcFillColor,
+      colframe=CardBlue!60!black,
+      boxrule=0.35pt,
+      arc=2.2mm,
+      width=#1,
+      before skip=0pt,after skip=0pt,
+      boxsep=0pt,
+      left=\ProgramMarginMThree,right=\ProgramMarginMThree,top=\ProgramMarginMThree,bottom=\ProgramMarginMThree,
+      fontupper=\ProgramCalcApplyFont{#8}{#9},
+      before upper=\raggedright
+    ]
+  }{%
+    \begin{tcolorbox}[
+      enhanced,
+      colback=\ProgramCpcFillColor,
+      colframe=CardBlue!60!black,
+      boxrule=0.35pt,
+      arc=2.2mm,
+      width=#1,
+      before skip=0pt,after skip=0pt,
+      boxsep=0pt,
+      left=\ProgramMarginMThree,right=\ProgramMarginMThree,top=\ProgramMarginMThree,bottom=\ProgramMarginMThree,
+      fontupper=\ProgramCalcApplyFont{#8}{#9},
+      before upper=\raggedright,
+      % nompc1/nompc2: badge de nom du programme, place a l'interieur de cpc1/cpc2.
+      overlay unbroken={
+        \node[
+          anchor=north east,
+          inner xsep=1.6mm,
+          inner ysep=0.45mm,
+          rounded corners=1mm,
+          draw=CardBlue!60!black,
+          fill=\ProgramNomPcFillColor,
+          line width=0.35pt,
+          text=black,
+          font=\bfseries\ProgramCalcApplyFont{8.0pt}{8.8pt}
+        ] at ([xshift=-\ProgramNomPcInset,yshift=-\ProgramNomPcInset]frame.north east) {\strut #2};
+      }
+    ]
+  }%
+  \ProgramCalcRenderNoWrapLine{#3}%
+  \ifblank{#4}{}{\ProgramCalcRenderNoWrapLine{#4}}%
+  \ifblank{#5}{}{\ProgramCalcRenderNoWrapLine{#5}}%
+  \ifblank{#6}{}{\ProgramCalcRenderNoWrapLine{#6}}%
+  \ifblank{#7}{}{\ProgramCalcRenderNoWrapLine{#7}}%
+  \end{tcolorbox}%
+}
+\NewDocumentCommand{\ProgramCalcBoxAutoFive}{m m m m m m m}{%
+  % Regle globale: toutes les etapes tiennent sur une seule ligne.
+  % Le wrap explicite est desactive (wrapIndex force a 0).
+  \ProgramCalcWrapIndex=0\relax
+  \setlength{\ProgramCalcFontSize}{\ProgramCalcFontStart pt}%
+  \setlength{\ProgramCalcBaseline}{\ProgramCalcBaseStart pt}%
+  \setlength{\ProgramCalcMinFontSize}{\ProgramCalcFontMin pt}%
+  \setlength{\ProgramCalcMaxFontSize}{\ProgramCalcFontMax pt}%
+  % Marge de securite reelle dans la boite (bords + retraits + titre).
+  \setlength{\ProgramCalcTargetWidth}{\dimexpr\linewidth-2\ProgramCalcInnerPad-1.2mm\relax}%
+  % Garde une marge de securite plus large pour eviter tout rognage a droite
+  % sur les variantes etroites (ex. P2 en double programme).
+  \setlength{\ProgramCalcTargetMinWidth}{\dimexpr\ProgramCalcDualTargetMinRatio\ProgramCalcTargetWidth\relax}%
+  \setlength{\ProgramCalcTargetMaxWidth}{\dimexpr\ProgramCalcDualTargetMaxRatio\ProgramCalcTargetWidth\relax}%
+  \ProgramCalcIter=0\relax
+  \loop\ifnum\ProgramCalcIter<20
+    \setlength{\ProgramCalcMaxLineWidth}{0pt}%
+    \ProgramCalcMeasureLineAt{1}{\ProgramCalcWrapIndex}{#2}%
+    \ProgramCalcMeasureLineAt{2}{\ProgramCalcWrapIndex}{#3}%
+    \ProgramCalcMeasureLineAt{3}{\ProgramCalcWrapIndex}{#4}%
+    \ProgramCalcMeasureLineAt{4}{\ProgramCalcWrapIndex}{#5}%
+    \ProgramCalcMeasureLineAt{5}{\ProgramCalcWrapIndex}{#6}%
+    \ifdim\ProgramCalcMaxLineWidth>\ProgramCalcTargetMaxWidth
+      \setlength{\ProgramCalcFontSize}{\dimexpr\ProgramCalcFontSize-\ProgramCalcFontStep pt\relax}%
+      \setlength{\ProgramCalcBaseline}{\dimexpr\ProgramCalcBaseline-\ProgramCalcFontStep pt\relax}%
+      \ifdim\ProgramCalcFontSize<\ProgramCalcMinFontSize
+        \setlength{\ProgramCalcFontSize}{\ProgramCalcMinFontSize}%
+        \ProgramCalcIter=20\relax
+      \fi
+    \else
+      \ifdim\ProgramCalcMaxLineWidth<\ProgramCalcTargetMinWidth
+        \setlength{\ProgramCalcFontSize}{\dimexpr\ProgramCalcFontSize+\ProgramCalcFontStep pt\relax}%
+        \setlength{\ProgramCalcBaseline}{\dimexpr\ProgramCalcBaseline+\ProgramCalcFontStep pt\relax}%
+        \ifdim\ProgramCalcFontSize>\ProgramCalcMaxFontSize
+          \setlength{\ProgramCalcFontSize}{\ProgramCalcMaxFontSize}%
+          \ProgramCalcIter=20\relax
+        \fi
+      \else
+        \ProgramCalcIter=20\relax
+      \fi
+    \fi
+    \advance\ProgramCalcIter by 1\relax
+  \repeat
+  \setlength{\ProgramCalcAutoBoxWidth}{\dimexpr\ProgramCalcMaxLineWidth+4.2mm\relax}%
+  \ifdim\ProgramCalcAutoBoxWidth<\ProgramCalcTargetMinWidth
+    \setlength{\ProgramCalcAutoBoxWidth}{\ProgramCalcTargetMinWidth}%
+  \fi
+  \ifdim\ProgramCalcAutoBoxWidth>\ProgramCalcTargetWidth
+    \setlength{\ProgramCalcAutoBoxWidth}{\ProgramCalcTargetWidth}%
+  \fi
+  \ifblank{#1}{%
+    \begin{tcolorbox}[
+      enhanced,
+      colback=\ProgramCpcFillColor,
+      colframe=CardBlue!60!black,
+      boxrule=0.35pt,
+      arc=2.2mm,
+      width=\ProgramCalcAutoBoxWidth,
+      before skip=0pt,after skip=0pt,
+      boxsep=0pt,
+      left=\ProgramCalcInnerPad,right=\ProgramCalcInnerPad,top=0.20mm,bottom=0.20mm,
+      fontupper=\ProgramCalcApplyFont{\the\ProgramCalcFontSize}{\the\ProgramCalcBaseline},
+      before upper=\raggedright
+    ]
+  }{%
+    \begin{tcolorbox}[
+      enhanced,
+      colback=\ProgramCpcFillColor,
+      colframe=CardBlue!60!black,
+      boxrule=0.35pt,
+      arc=2.2mm,
+      width=\ProgramCalcAutoBoxWidth,
+      before skip=0pt,after skip=0pt,
+      boxsep=0pt,
+      left=\ProgramCalcInnerPad,right=\ProgramCalcInnerPad,top=0.20mm,bottom=0.20mm,
+      fontupper=\ProgramCalcApplyFont{\the\ProgramCalcFontSize}{\the\ProgramCalcBaseline},
+      before upper=\raggedright,
+      overlay unbroken={
+        \node[
+          anchor=north east,
+          inner xsep=1.6mm,
+          inner ysep=0.45mm,
+          rounded corners=1mm,
+          draw=CardBlue!60!black,
+          fill=\ProgramNomPcFillColor,
+          line width=0.35pt,
+          text=black,
+          font=\bfseries\ProgramCalcApplyFont{8.0pt}{8.8pt}
+        ] at ([xshift=-\ProgramNomPcInset,yshift=-\ProgramNomPcInset]frame.north east) {\strut #1};
+      }
+    ]
+  }%
+  \ProgramCalcLineAt{1}{#2}%
+  \ifblank{#3}{}{\ProgramCalcLineAt{2}{#3}}%
+  \ifblank{#4}{}{\ProgramCalcLineAt{3}{#4}}%
+  \ifblank{#5}{}{\ProgramCalcLineAt{4}{#5}}%
+  \ifblank{#6}{}{\ProgramCalcLineAt{5}{#6}}%
+  \end{tcolorbox}%
+}
+
+% Wrappers explicites pour separer le cas "programme seul" du cas "double programme".
+\NewDocumentCommand{\ProgramCalcBoxSingleFive}{m m m m m m m}{%
+  \begingroup
+  \ProgramTuneSingleFive{#2}{#3}{#4}{#5}{#6}%
+  \ProgramCalcBoxRenderFive{\ProgramLcpcOne}{#1}{#2}{#3}{#4}{#5}{#6}{\the\ProgramSharedFontSize}{\the\ProgramSharedBaseline}%
+  \endgroup
+}
+
+\NewDocumentCommand{\ProgramCalcBoxDualFive}{m m m m m m m}{%
+  \begingroup
+  % Compat legacy: rendu mono-boite avec profil dual local.
+  \setlength{\ProgramSharedFontSize}{\ProgramCalcDualFontStart pt}%
+  \ProgramSetBaselineFromSize
+  \ProgramMeasureKMaxFive{\ProgramKOneMax}{#2}{#3}{#4}{#5}{#6}%
+  \ProgramComputeLcpcFromK{\ProgramLcpcOne}{\ProgramKOneMax}%
+  \ifdim\ProgramLcpcOne>\linewidth\setlength{\ProgramLcpcOne}{\linewidth}\fi
+  \ProgramCalcBoxRenderFive{\ProgramLcpcOne}{#1}{#2}{#3}{#4}{#5}{#6}{\the\ProgramSharedFontSize}{\the\ProgramSharedBaseline}%
+  \endgroup
+}
+\NewDocumentCommand{\ProgramCalcDualSetA}{m m m m m m}{%
+  \def\ProgramDualTitleA{#1}%
+  \def\ProgramDualAOne{#2}%
+  \def\ProgramDualATwo{#3}%
+  \def\ProgramDualAThree{#4}%
+  \def\ProgramDualAFour{#5}%
+  \def\ProgramDualAFive{#6}%
+}
+
+\NewDocumentCommand{\ProgramCalcDualSetB}{m m m m m m}{%
+  \begingroup
+  \ProgramTuneDualFromAB{#2}{#3}{#4}{#5}{#6}%
+  \ProgramComputeLmaxMaxDual
+  \ProgramComputeLmaxDual
+  \ifdim\ProgramLmax>\ProgramLmaxMax
+    \setlength{\ProgramLcpcTwo}{\dimexpr\ProgramLmaxMax-\ProgramLcpcOne\relax}%
+    \ProgramComputeLmaxDual
+  \fi
+  % S'il reste de la place a droite de cpc2, on l'utilise
+  % en l'ajoutant a la largeur de cpc2 (cpc1 reste base sur k1max+2m3).
+  \ifdim\ProgramLmax<\ProgramLmaxMax
+    \setlength{\ProgramLcpcTwo}{\dimexpr\ProgramLcpcTwo+(\ProgramLmaxMax-\ProgramLmax)\relax}%
+    \ProgramComputeLmaxDual
+  \fi
+  \noindent
+  \begin{minipage}[t]{\ProgramLcpcOne}\vspace{0pt}%
+    \ProgramCalcBoxRenderFive{\linewidth}{\ProgramDualTitleA}{\ProgramDualAOne}{\ProgramDualATwo}{\ProgramDualAThree}{\ProgramDualAFour}{\ProgramDualAFive}{\the\ProgramSharedFontSize}{\the\ProgramSharedBaseline}%
+  \end{minipage}\hspace{\ProgramDualGap}%
+  \begin{minipage}[t]{\ProgramLcpcTwo}\vspace{0pt}%
+    \ProgramCalcBoxRenderFive{\linewidth}{#1}{#2}{#3}{#4}{#5}{#6}{\the\ProgramSharedFontSize}{\the\ProgramSharedBaseline}%
+  \end{minipage}%
+  \endgroup
+}
+
+% Variante 2 colonnes avec cellules a largeur fixe (retours auto),
+% utile pour des expressions longues.
+\NewDocumentCommand{\CardConsigneDeuxColonnesWrap}{O{\CardConsigneBodyHeight} m +m}{%
+  \CardConsigneBloc[#1]
+  {#2}
+  {{\small\linespread{1.02}\selectfont
+    \setlength{\tabcolsep}{0pt}%
+    \renewcommand{\arraystretch}{1.24}%
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\linewidth}@{\hspace{3mm}}>{\raggedright\arraybackslash}p{0.47\linewidth}@{}}
+    #3
+    \end{tabular}}}%
+}
+
+% Carte aeree "consigne + liste simple" (1 colonne):
+% - consigne explicite
+% - distribution verticale via CardConsigneBloc
+\NewDocumentCommand{\CardConsigneListe}{O{\CardConsigneBodyHeight} m +m}{%
+  \CardConsigneBloc[#1]
+  {#2}
+  {{\normalsize\linespread{1.02}\selectfont #3}}%
+}
+
+% Aération légère pour blocs de corrigés (sans forcer de colonne/zone vide).
+\NewDocumentCommand{\CardCorrigeCompact}{+m}{%
+  {#1}%
+}
+
+% Bloc d'aide latéral homogène (droite/gauche), utilisé dans les corrigés.
+\NewDocumentCommand{\CardAsideHintBox}{+m}{%
+  \begin{tcolorbox}[
+    colback=CardGreen!8,
+    colframe=CardGreen!70!black,
+    boxrule=0.3pt,
+    arc=1mm,
+    left=0.6mm,right=0.6mm,top=0.4mm,bottom=0.4mm,
+    fontupper=\small,
+    before upper={%
+      \raggedright
+      \sloppy
+      \spaceskip=0.34em plus 0.14em minus 0.08em\relax
+      \xspaceskip=0.42em plus 0.10em minus 0.06em\relax
+      \linespread{0.98}\selectfont
+    }
+  ]
+  \scalebox{0.97}[1]{\begin{minipage}{\linewidth}#1\end{minipage}}
+  \end{tcolorbox}%
+}
+
+% Picto vectoriel "attention" (net en PDF, sans image externe).
+\newcommand{\CardAttentionIcon}{%
+  \tikz[baseline=-0.55ex]{
+    \fill[orange!88!black] (0,0) -- (0.86em,0) -- (0.43em,0.77em) -- cycle;
+    \node[white,font=\bfseries\fontsize{6.2}{6.2}\selectfont] at (0.43em,0.24em) {!};
+  }%
+}
+
+\newcommand{\CardHintArrow}{\textcolor{LinkRed}{\bfseries$\rightarrow$}}
+
+% Pictogramme attention triangulaire (contour rouge, ! noir).
+\newcommand{\CardWarningSign}{%
+  \tikz[baseline=-0.55ex]{
+    \draw[red!70!black,line width=0.45pt] (0,0) -- (0.95em,0) -- (0.475em,0.83em) -- cycle;
+    \node[black,font=\bfseries\fontsize{6.4}{6.4}\selectfont] at (0.475em,0.25em) {!};
+  }%
+}
+
+% Boite pointillee type "attention regle" (style historique des planches).
+\NewDocumentCommand{\CardRuleDashedBox}{O{26mm} +m}{%
+  \begin{tikzpicture}[baseline=(bx.base)]
+    \node[
+      draw=CardGreen!70!black,
+      dashed,
+      line width=0.6pt,
+      rounded corners=0.6mm,
+      inner sep=0.75mm,
+      align=left,
+      text=CardGreen!70!black
+    ] (bx) {%
+      \scalebox{0.96}[1]{%
+        \parbox{#1}{%
+          \raggedright
+          \sloppy
+          \spaceskip=0.33em plus 0.13em minus 0.08em\relax
+          \xspaceskip=0.40em plus 0.10em minus 0.06em\relax
+          \linespread{0.97}\selectfont
+          #2
+        }%
+      }%
+    };
+  \end{tikzpicture}%
+}
+
+% Placement flottant a droite, sans reserver de colonne globale.
+\NewDocumentCommand{\CardPlaceRightNote}{O{0mm} O{0mm} +m}{%
+  \rlap{\hspace*{#1}\raisebox{#2}[0pt][0pt]{#3}}%
+}
+
+% Placement absolu a l'interieur d'une ligne (independant de la longueur du texte).
+\NewDocumentCommand{\CardPlaceAtX}{m m +m}{%
+  \makebox[0pt][l]{\hspace*{#1}\raisebox{#2}[0pt][0pt]{#3}}%
+}
+
+% Deux fleches courbes pour illustrer la distributivite au-dessus d'un terme.
+\newcommand{\CardDistribArrows}{%
+  \tikz[baseline=-0.5ex]{
+    \draw[->,draw=CardGreen!85!black,line width=1.15pt]
+      (0,0) to[out=120,in=170] (2.1em,0.82em);
+    \draw[->,draw=CardGreen!85!black,line width=1.15pt]
+      (0,0) to[out=28,in=165] (3.35em,0.12em);
+  }%
+}
+
+% Bloc d'alerte pour les corrigés (avec symbole attention).
+\NewDocumentCommand{\CardAsideAttentionBox}{+m}{%
+  \begin{tcolorbox}[
+    colback=orange!8,
+    colframe=orange!75!black,
+    boxrule=0.35pt,
+    arc=1mm,
+    left=0.65mm,right=0.65mm,top=0.45mm,bottom=0.45mm
+  ]
+  {\footnotesize\bfseries\CardAttentionIcon\hspace{0.45mm}Attention}\par
+  \vspace{0.2mm}
+  {\raggedright\sloppy\spaceskip=0.33em plus 0.12em minus 0.08em\relax\linespread{0.98}\selectfont\scalebox{0.97}[1]{\begin{minipage}{\linewidth}#1\end{minipage}}}
+  \end{tcolorbox}%
+}
+
+% Composition 2 colonnes avec panneau latéral droit (texte/boîtes/image).
+\NewDocumentCommand{\CardSplitRightAside}{O{0.74} O{0.24} O{0pt} +m +m}{%
+  \begin{minipage}[t]{#1\linewidth}
+  \vspace{0pt}
+  #4
+  \end{minipage}\hfill
+  \begin{minipage}[t]{#2\linewidth}
+  \vspace*{#3}
+  #5
+  \end{minipage}%
+}
+
+% Composition 2 colonnes générique (image/texte, texte/texte), stable.
+\NewDocumentCommand{\CardSplitColumns}{O{0.48} O{0.48} +m +m}{%
+  \begin{minipage}[t]{#1\linewidth}
+  \vspace{0pt}
+  #3
+  \end{minipage}\hfill
+  \begin{minipage}[t]{#2\linewidth}
+  \vspace{0pt}
+  #4
+  \end{minipage}%
+}
+
+% Chiffre entoure avec centrage stable (evite le rendu serre de \textcircled).
+\NewDocumentCommand{\CardCircled}{m}{%
+  \tikz[baseline=(cardcirc.base)]{
+    \node[
+      draw=black,
+      circle,
+      line width=0.40pt,
+      minimum size=2.25ex,
+      inner sep=0.12ex,
+      outer sep=0pt,
+      font=\footnotesize\bfseries
+    ] (cardcirc) {#1};
+  }%
+}

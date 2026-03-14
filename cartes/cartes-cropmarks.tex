@@ -1,0 +1,55 @@
+% Repères de carte désactivés : on utilise des traits de coupe globaux (massicot).
+\newcommand{\DrawCropMarks}{}
+
+\newlength{\CutGuideYOne}
+\newlength{\CutGuideYTwo}
+\tikzset{cutguide/.style={densely dotted, line width=0.36pt, black!35}}
+
+% 1 trait vertical centré + 2 traits horizontaux entre les rangées.
+\newcommand{\DrawPageCutGuides}{%
+\setlength{\CutGuideYOne}{\dimexpr0.35cm+\CardHeight+0.5\CardRowSep\relax}%
+\setlength{\CutGuideYTwo}{\dimexpr0.35cm+2\CardHeight+1.5\CardRowSep\relax}%
+\AddToHookNext{shipout/foreground}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \coordinate (CutYOne) at ([yshift=-\CutGuideYOne]current page.north);
+    \coordinate (CutYTwo) at ([yshift=-\CutGuideYTwo]current page.north);
+
+    \draw[cutguide]
+      ([yshift=-0.35cm]current page.north)
+      --
+      ([yshift=0.35cm]current page.south);
+
+    \draw[cutguide]
+      ([xshift=0.35cm]current page.west |- CutYOne)
+      --
+      ([xshift=-0.35cm]current page.east |- CutYOne);
+
+    \draw[cutguide]
+      ([xshift=0.35cm]current page.west |- CutYTwo)
+      --
+      ([xshift=-0.35cm]current page.east |- CutYTwo);
+  \end{tikzpicture}%
+}%
+}
+
+% Format 1 colonne (3 cartes/page) : uniquement 2 traits horizontaux.
+\newcommand{\DrawPageCutGuidesOneCol}{%
+\setlength{\CutGuideYOne}{\dimexpr0.35cm+\CardHeight+0.5\CardRowSep\relax}%
+\setlength{\CutGuideYTwo}{\dimexpr0.35cm+2\CardHeight+1.5\CardRowSep\relax}%
+\AddToHookNext{shipout/foreground}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \coordinate (CutYOne) at ([yshift=-\CutGuideYOne]current page.north);
+    \coordinate (CutYTwo) at ([yshift=-\CutGuideYTwo]current page.north);
+
+    \draw[cutguide]
+      ([xshift=0.35cm]current page.west |- CutYOne)
+      --
+      ([xshift=-0.35cm]current page.east |- CutYOne);
+
+    \draw[cutguide]
+      ([xshift=0.35cm]current page.west |- CutYTwo)
+      --
+      ([xshift=-0.35cm]current page.east |- CutYTwo);
+  \end{tikzpicture}%
+}%
+}
